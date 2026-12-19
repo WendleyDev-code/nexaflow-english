@@ -250,6 +250,94 @@ legend { padding: 0; }
 .lesson-nav button.next .dir { justify-content: flex-end; }
 .lesson-nav .t { margin-top: 0.125rem; display: block; font-weight: 600; line-height: 1.35; }
 
+
+/* ---------- Trilha guiada da aula (v1.1) ---------- */
+.voice-badge {
+  display: inline-flex; align-items: center; gap: 0.25rem; border-radius: 999px;
+  background: var(--gold-soft); color: var(--gold); padding: 0.125rem 0.5rem;
+  font-weight: 700;
+}
+.voice-badge.done { background: rgba(34, 197, 94, 0.14); color: var(--green); }
+.trail-map {
+  margin-top: 1.25rem; display: grid; grid-template-columns: repeat(5, 1fr); gap: 0.25rem;
+  border: 1px solid var(--border); border-radius: 1rem; background: var(--surface);
+  padding: 0.875rem 0.5rem 0.75rem;
+}
+.trail-map-btn {
+  position: relative; display: flex; flex-direction: column; align-items: center;
+  gap: 0.375rem; padding: 0; min-width: 0; color: var(--dim);
+}
+.trail-map-btn::after {
+  content: ""; position: absolute; top: 1.0625rem; left: calc(50% + 1.375rem);
+  width: calc(100% - 2.75rem); height: 2px; border-radius: 999px; background: var(--border);
+}
+.trail-map-btn:last-child::after { content: none; }
+.trail-map-btn.done::after { background: var(--gold); }
+.trail-node {
+  position: relative; z-index: 1; display: flex; width: 2.25rem; height: 2.25rem; flex: none;
+  align-items: center; justify-content: center; border-radius: 999px;
+  border: 2px solid var(--border); background: var(--surface-2);
+  font-size: 0.875rem; font-weight: 900; color: var(--dim);
+}
+.trail-map-btn.current .trail-node { border-color: var(--gold-neon); color: var(--gold-neon); box-shadow: 0 0 0 3px var(--gold-soft); }
+.trail-map-btn.done .trail-node { border-color: var(--green); background: var(--green); color: var(--on-accent); }
+.trail-map-label { font-size: 0.6875rem; font-weight: 700; line-height: 1.2; text-align: center; overflow-wrap: anywhere; }
+.trail-map-btn.current { color: var(--text); }
+.trail-map-btn.done { color: var(--green); }
+.trail-step { position: relative; margin-top: 2.25rem; padding-left: 3rem; scroll-margin-top: 1rem; }
+.trail-step::before {
+  content: ""; position: absolute; left: 1.0625rem; top: 2.75rem; bottom: -2rem;
+  width: 2px; border-radius: 999px; background: var(--border);
+}
+.trail-step.last::before { content: none; }
+.trail-step.done::before { background: rgba(212, 175, 55, 0.55); }
+.trail-step-head { display: flex; align-items: center; gap: 0.625rem; flex-wrap: wrap; }
+.trail-step-num {
+  position: absolute; left: 0; top: 0; display: flex; width: 2.25rem; height: 2.25rem;
+  align-items: center; justify-content: center; border-radius: 999px;
+  border: 2px solid var(--border); background: var(--surface-2);
+  font-size: 0.875rem; font-weight: 900; color: var(--dim);
+}
+.trail-step.current .trail-step-num { border-color: var(--gold-neon); color: var(--gold-neon); box-shadow: 0 0 0 3px var(--gold-soft); }
+.trail-step.done .trail-step-num { border-color: var(--green); background: var(--green); color: var(--on-accent); }
+.trail-step-title { font-size: 1.125rem; font-weight: 800; line-height: 1.25; }
+.trail-step-status {
+  border-radius: 999px; background: var(--surface-2); color: var(--dim);
+  padding: 0.125rem 0.625rem; font-size: 0.75rem; font-weight: 700;
+}
+.trail-step.current .trail-step-status { background: var(--gold-soft); color: var(--gold-neon); }
+.trail-step.done .trail-step-status { background: rgba(34, 197, 94, 0.14); color: var(--green); }
+.trail-step-sub { margin-top: 0.25rem; font-size: 0.875rem; color: var(--dim); line-height: 1.5; }
+.trail-subhead { margin-top: 1.25rem; font-size: 1rem; font-weight: 800; }
+.trail-next { margin-top: 1rem; }
+.audio-pair { display: inline-flex; flex-wrap: wrap; gap: 0.375rem; flex: none; }
+.audio-btn {
+  display: inline-flex; align-items: center; gap: 0.25rem; border-radius: 999px;
+  border: 1px solid rgba(212, 175, 55, 0.45); background: rgba(212, 175, 55, 0.06);
+  color: var(--gold); padding: 0.375rem 0.75rem; font-size: 0.8125rem; font-weight: 700;
+  min-height: 2.25rem;
+}
+.audio-btn:active { background: var(--gold-soft); }
+.phrase-card, .vocab-card { display: flex; align-items: flex-start; gap: 0.75rem; flex-wrap: wrap; }
+.phrase-card .grow, .vocab-card .grow { min-width: 0; flex: 1 1 12rem; }
+.voice-practice {
+  margin-top: 0.75rem; border: 1px solid rgba(212, 175, 55, 0.35); border-radius: 1.25rem;
+  background: linear-gradient(180deg, #1A1D24 0%, #0D0F13 100%); padding: 1rem;
+}
+.voice-practice .question-box { margin-top: 0; }
+.voice-saved-line { margin-top: 0.75rem; display: flex; align-items: center; gap: 0.375rem; font-weight: 700; color: var(--green); }
+.voice-actions { margin-top: 0.75rem; display: grid; gap: 0.5rem; }
+.voice-actions .btn { padding: 1rem; font-weight: 700; }
+@media (min-width: 40rem) {
+  .voice-actions { grid-template-columns: 1fr 1fr; }
+}
+@media (max-width: 30rem) {
+  .trail-step { padding-left: 2.625rem; }
+  .trail-step::before { left: 0.9375rem; }
+  .trail-step-num { width: 2rem; height: 2rem; }
+  .trail-map-label { font-size: 0.625rem; }
+}
+
 /* ---------- Flashcards ---------- */
 .page-title { font-size: 1.5rem; font-weight: 900; }
 .page-sub { margin-top: 0.25rem; color: var(--dim); }
@@ -365,6 +453,7 @@ legend { padding: 0; }
   background: var(--surface); padding: 0.375rem 0.75rem; font-size: 0.875rem; font-weight: 600;
 }
 .mini-btn.alt { background: var(--surface-2); }
+.feedback > .mini-btn.alt, .model-box .mini-btn.alt { border: 1px solid rgba(212, 175, 55, 0.45); color: var(--gold); }
 .mini-btn.primary { background: var(--accent); color: var(--on-accent); font-weight: 700; }
 .feedback { margin-top: 1.5rem; border: 1px solid var(--green); border-radius: 1rem; background: var(--surface-2); padding: 1rem; }
 .feedback-head { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; }
@@ -425,7 +514,7 @@ legend { padding: 0; }
       <div id="app">
         <p class="empty-msg" style="padding:4rem 0">Abrindo sua biblioteca…</p>
       </div>
-      <footer class="app-footer"><span id="footer-brand-logo"></span><span>© 2026 NEXAFlow — Todos os direitos reservados.</span></footer>
+      <footer class="app-footer"><span id="footer-brand-logo"></span><span>© 2026 NEXAFlow — Todos os direitos reservados. · v1.1</span></footer>
     </main>
     <div id="toast" class="toast" role="status" hidden></div>
     <nav class="bottom-nav" aria-label="Navegação principal">
@@ -2521,6 +2610,274 @@ const SPEAKING_QUESTIONS = [
 ];
 
 /* ============================================================
+   CONTEÚDO — Prática de conversação em voz de cada aula (v1.1)
+   Uma pergunta/situação curta por aula, ligada exatamente ao
+   tema dela. É o passo 4 da trilha guiada: o aluno ouve a
+   pergunta (normal ou devagar), responde falando
+   (SpeechRecognition, com campo de texto de reserva) e recebe
+   feedback imediato local. {{nome}} e {{instrutor}} são
+   trocados na hora de exibir e de falar, como no restante.
+   ============================================================ */
+const LESSON_VOICE_PRACTICE = {
+  "cumprimentos": {
+    en: "Hello! I'm Ana. What's your name, and how are you today?",
+    pt: "Olá! Eu sou a Ana. Qual é o seu nome e como você está hoje?",
+    hint: "Cumprimente, diga seu nome com My name is… e como está. Termine devolvendo a pergunta: And you?",
+    starters: ["Hello, Ana!", "My name is {{nome}}.", "Nice to meet you."],
+    model: "Hello, Ana! My name is {{nome}}. Nice to meet you. I'm great, thanks. And you?",
+    modelPt: "Olá, Ana! Meu nome é {{nome}}. Prazer em conhecer você. Estou ótimo, obrigado. E você?"
+  },
+  "falando-de-voce": {
+    en: "Where are you from, and what do you do?",
+    pt: "De onde você é e o que você faz?",
+    hint: "Duas frases com o verbo to be: I'm from… e I am a… / I work… / I study…",
+    starters: ["I'm from Brazil.", "I work at…", "I study…"],
+    model: "I'm from Brazil. I work at a small business, and I study English and technology.",
+    modelPt: "Sou do Brasil. Trabalho numa pequena empresa e estudo inglês e tecnologia."
+  },
+  "numeros-horarios": {
+    en: "Excuse me, what time is your class, and how much is this book?",
+    pt: "Com licença, a que horas é a sua aula e quanto custa este livro?",
+    hint: "Diga o horário com It's… ou At… e o preço com It is… dollars.",
+    starters: ["My class is at…", "It's seven o'clock.", "The book is… dollars."],
+    model: "My class is at seven in the evening. The book is twenty dollars.",
+    modelPt: "Minha aula é às sete da noite. O livro custa vinte dólares."
+  },
+  "familia-pessoas": {
+    en: "Tell me about your family. Who do you live with?",
+    pt: "Me fale da sua família. Com quem você mora?",
+    hint: "Use I live with… e descreva alguém com my mother/father/brother is…",
+    starters: ["I live with…", "My family is…", "We live in…"],
+    model: "I live with my family. My mother is very kind, and we help each other every day.",
+    modelPt: "Moro com minha família. Minha mãe é muito gentil e a gente se ajuda todos os dias."
+  },
+  "comida-pedidos": {
+    en: "Hello! Welcome. What would you like to eat and drink?",
+    pt: "Olá! Bem-vindo. O que você gostaria de comer e beber?",
+    hint: "Peça com educação: I'd like… para a comida e Can I have…? para a bebida.",
+    starters: ["I'd like…", "Can I have…?", "Thank you very much."],
+    model: "Hello! I'd like chicken and rice, please. Can I have a glass of water too? Thank you.",
+    modelPt: "Olá! Eu gostaria de frango com arroz, por favor. Posso tomar um copo de água também? Obrigado."
+  },
+  "casa-objetos": {
+    en: "What is there in your room? Where is your phone?",
+    pt: "O que há no seu quarto? Onde está o seu celular?",
+    hint: "Use There is… para uma coisa, There are… para várias e a posição: on, in, next to.",
+    starters: ["There is a…", "There are…", "My phone is on…"],
+    model: "There is a bed and a small table in my room. There are books on the table, and my phone is next to my bed.",
+    modelPt: "Há uma cama e uma mesinha no meu quarto. Há livros sobre a mesa e meu celular está ao lado da cama."
+  },
+  "rotina": {
+    en: "What do you usually do in the morning before work?",
+    pt: "O que você costuma fazer de manhã, antes do trabalho?",
+    hint: "Presente simples com usually: I wake up, I have coffee, I go to work.",
+    starters: ["I usually wake up at…", "Then I…", "After that, I…"],
+    model: "I usually wake up early, have coffee, and check my messages. Then I go to work.",
+    modelPt: "Costumo acordar cedo, tomar café e olhar minhas mensagens. Depois vou trabalhar."
+  },
+  "compras": {
+    en: "Hello! Can I help you? What size and color are you looking for?",
+    pt: "Olá! Posso ajudar? Que tamanho e cor você está procurando?",
+    hint: "Diga o que procura com I'm looking for… e pergunte o preço: How much is it?",
+    starters: ["I'm looking for…", "Size medium, please.", "How much is it?"],
+    model: "Hello! I'm looking for a blue shirt, size medium. How much is it? Can I pay by card?",
+    modelPt: "Olá! Estou procurando uma camisa azul, tamanho médio. Quanto custa? Posso pagar com cartão?"
+  },
+  "cidade-direcoes": {
+    en: "Excuse me, how can I get to the bus station from here?",
+    pt: "Com licença, como chego à rodoviária daqui?",
+    hint: "Você dá a direção: Go straight, turn left/right, it's next to…",
+    starters: ["Go straight.", "Turn left at…", "It's next to…"],
+    model: "Go straight for two blocks and turn left at the bank. The bus station is next to the market. You can't miss it.",
+    modelPt: "Siga em frente por dois quarteirões e vire à esquerda no banco. A rodoviária fica ao lado do mercado. Não tem erro."
+  },
+  "small-talk": {
+    en: "Beautiful day, isn't it? What did you do last weekend?",
+    pt: "Dia bonito, não é? O que você fez no fim de semana passado?",
+    hint: "Concorde com o clima (It is!) e conte uma coisa do fim de semana no passado.",
+    starters: ["It is! I love…", "Last weekend, I…", "How about you?"],
+    model: "It is! I love sunny days. Last weekend, I rested at home and watched the game with my family. How about you?",
+    modelPt: "É mesmo! Adoro dias ensolarados. No fim de semana passado, descansei em casa e assisti ao jogo com minha família. E você?"
+  },
+  "passado": {
+    en: "What did you do yesterday after work?",
+    pt: "O que você fez ontem depois do trabalho?",
+    hint: "Passado simples: I went, I studied, I watched, I rested. Conte duas ou três coisas.",
+    starters: ["Yesterday, I…", "After work, I…", "Then I…"],
+    model: "Yesterday after work, I went home, studied English for an hour, and rested with my family.",
+    modelPt: "Ontem depois do trabalho, fui para casa, estudei inglês por uma hora e descansei com minha família."
+  },
+  "planos-convites": {
+    en: "What are your plans for this weekend? Would you like to have coffee on Saturday?",
+    pt: "Quais são seus planos para este fim de semana? Você gostaria de tomar um café no sábado?",
+    hint: "Planos com I'm going to… e aceite o convite: I'd love to!",
+    starters: ["This weekend, I'm going to…", "I'd love to!", "What time?"],
+    model: "This weekend, I'm going to rest and study a little. And yes, I'd love to have coffee on Saturday. What time?",
+    modelPt: "Neste fim de semana, vou descansar e estudar um pouco. E sim, adoraria tomar um café no sábado. A que horas?"
+  },
+  "atendendo-clientes": {
+    en: "Hello, I need help with my order. Can you help me, please?",
+    pt: "Olá, preciso de ajuda com meu pedido. Você pode me ajudar, por favor?",
+    hint: "Você é o atendente: cumprimente, diga que pode ajudar e pergunte o problema com educação.",
+    starters: ["Hello! Of course.", "How can I help you?", "Let me check that for you."],
+    model: "Hello! Of course I can help you. I'm sorry about the problem. Let me check your order right now.",
+    modelPt: "Olá! Claro que posso ajudar. Sinto muito pelo problema. Deixe-me verificar seu pedido agora mesmo."
+  },
+  "telefone-mensagens": {
+    en: "Hello, this is Ana. Can I speak to {{nome}}, please?",
+    pt: "Olá, aqui é a Ana. Posso falar com {{nome}}, por favor?",
+    hint: "No telefone, “sou eu” se diz This is {{nome}} speaking. Depois ofereça ajuda.",
+    starters: ["Hi, Ana.", "This is {{nome}} speaking.", "How can I help you?"],
+    model: "Hi, Ana. This is {{nome}} speaking. How can I help you today?",
+    modelPt: "Oi, Ana. É {{nome}} falando. Como posso ajudar você hoje?"
+  },
+  "emails-curtos": {
+    en: "Your manager asks: can you say a short, polite email asking Ana for the report?",
+    pt: "Seu chefe pede: você pode falar um e-mail curto e educado pedindo o relatório para a Ana?",
+    hint: "Estrutura do e-mail falada: saudação, pedido com Could you…?, agradecimento e fechamento.",
+    starters: ["Hello, Ana.", "Could you send me…?", "Thank you very much."],
+    model: "Hello, Ana. I hope you are well. Could you send me the report today, please? Thank you very much. Best regards, {{nome}}.",
+    modelPt: "Olá, Ana. Espero que você esteja bem. Você poderia me enviar o relatório hoje, por favor? Muito obrigado. Atenciosamente, {{nome}}."
+  },
+  "entrevista-emprego": {
+    en: "Tell me about yourself. Why do you want this job?",
+    pt: "Fale de você. Por que você quer este trabalho?",
+    hint: "Três frases: quem você é, o que sabe fazer e por que quer a vaga, com because.",
+    starters: ["My name is {{nome}}.", "I have experience with…", "I want this job because…"],
+    model: "My name is {{nome}}. I have experience with customer service, and now I study technology. I want this job because I want to grow and help the company.",
+    modelPt: "Meu nome é {{nome}}. Tenho experiência com atendimento ao cliente e agora estudo tecnologia. Quero este trabalho porque quero crescer e ajudar a empresa."
+  },
+  "reunioes": {
+    en: "What do you think about having our team meeting on Friday morning?",
+    pt: "O que você acha de fazermos nossa reunião de equipe na sexta de manhã?",
+    hint: "Opine com I think…, concorde ou sugira: I agree, but I suggest… Feche com o próximo passo.",
+    starters: ["I think that's a good idea.", "I agree, but…", "I suggest we…"],
+    model: "I think Friday morning is a good idea. I agree with the plan, and I suggest we prepare the report before the meeting.",
+    modelPt: "Acho sexta de manhã uma boa ideia. Concordo com o plano e sugiro prepararmos o relatório antes da reunião."
+  },
+  "problemas-solucoes": {
+    en: "What is the problem with the system, and what have you done so far?",
+    pt: "Qual é o problema com o sistema e o que você já fez até agora?",
+    hint: "Problema + o que já foi feito (present perfect: I have checked…) + sua proposta.",
+    starters: ["The problem is…", "I have already checked…", "I suggest we…"],
+    model: "The system is not sending messages to customers. I have already checked the settings and restarted it. I suggest we test it again this afternoon.",
+    modelPt: "O sistema não está enviando mensagens aos clientes. Já verifiquei as configurações e reiniciei. Sugiro testarmos de novo esta tarde."
+  },
+  "opinioes": {
+    en: "Do you think working from home is better than working in an office? Why?",
+    pt: "Você acha que trabalhar de casa é melhor do que trabalhar num escritório? Por quê?",
+    hint: "Posição com I think…, motivo com because e o outro lado com however / on the other hand.",
+    starters: ["I think…", "…because…", "However,…"],
+    model: "I think working from home is better because I save time and money. However, sometimes I miss talking to people in person.",
+    modelPt: "Acho que trabalhar de casa é melhor porque economizo tempo e dinheiro. No entanto, às vezes sinto falta de conversar pessoalmente."
+  },
+  "historias": {
+    en: "Tell me about a trip or a special day you remember well.",
+    pt: "Me conte sobre uma viagem ou um dia especial de que você se lembra bem.",
+    hint: "Começo, meio e fim: Last year…, First…, Then…, Finally… Feche com como você se sentiu.",
+    starters: ["Last year, I…", "First,… Then,…", "Finally,…"],
+    model: "Last year, I traveled with my family to a small city. First, we visited the market. Then we had lunch together. Finally, we watched the sunset. It was a special day.",
+    modelPt: "No ano passado, viajei com minha família para uma cidade pequena. Primeiro, visitamos o mercado. Depois almoçamos juntos. Por fim, vimos o pôr do sol. Foi um dia especial."
+  },
+  "condicionais": {
+    en: "If you had more free time, what would you do?",
+    pt: "Se você tivesse mais tempo livre, o que você faria?",
+    hint: "Sonho com If I had…, I would… Acrescente um segundo plano com and I would also…",
+    starters: ["If I had more time,…", "I would…", "I would also…"],
+    model: "If I had more free time, I would travel with my family and study English every morning. I would also build my own business.",
+    modelPt: "Se eu tivesse mais tempo livre, viajaria com minha família e estudaria inglês todas as manhãs. Também construiria meu próprio negócio."
+  },
+  "phrasal-verbs": {
+    en: "Can you tell me about your workday using phrasal verbs?",
+    pt: "Você pode me contar seu dia de trabalho usando phrasal verbs?",
+    hint: "Use get up (levantar), set up (preparar), look for (procurar) e follow up (acompanhar).",
+    starters: ["I get up early and…", "I set up…", "Then I follow up with…"],
+    model: "I get up early and set up my computer. Then I look for new clients and follow up with customers during the day.",
+    modelPt: "Levanto cedo e preparo meu computador. Depois procuro novos clientes e acompanho os clientes durante o dia."
+  },
+  "negociacao": {
+    en: "The price is a little high for me. Can you give me a discount?",
+    pt: "O preço está um pouco alto para mim. Você pode me dar um desconto?",
+    hint: "Agradeça, mostre o valor do serviço e ofereça uma condição, sem perder a relação.",
+    starters: ["I understand.", "The service includes…", "I can offer…"],
+    model: "I understand. The service includes quality work and a guarantee. I can offer a small discount if you pay today.",
+    modelPt: "Entendo. O serviço inclui trabalho de qualidade e garantia. Posso oferecer um pequeno desconto se você pagar hoje."
+  },
+  "apresentacoes": {
+    en: "Can you explain your service in simple words, in about thirty seconds?",
+    pt: "Você pode explicar seu serviço em palavras simples, em uns trinta segundos?",
+    hint: "Problema, solução e benefício: I help… to… For example,… This saves time because…",
+    starters: ["I help small businesses…", "For example,…", "This saves time because…"],
+    model: "I help small businesses answer customers faster and organize their work. For example, a system can reply to messages automatically. This saves time and helps the team sell more.",
+    modelPt: "Ajudo pequenas empresas a responder clientes mais rápido e organizar o trabalho. Por exemplo, um sistema pode responder mensagens automaticamente. Isso economiza tempo e ajuda a equipe a vender mais."
+  },
+  "expressoes-idiomaticas": {
+    en: "How is your English project going? Is it a piece of cake?",
+    pt: "Como vai seu projeto de inglês? Está moleza?",
+    hint: "Responda com uma expressão da aula: I'm getting the hang of it / step by step / practice makes perfect.",
+    starters: ["To be honest,…", "I'm getting the hang of it.", "Step by step,…"],
+    model: "To be honest, it is not a piece of cake, but I'm getting the hang of it. Step by step, practice makes perfect.",
+    modelPt: "Para ser sincero, não é moleza, mas estou pegando o jeito. Passo a passo, a prática leva à perfeição."
+  },
+  "tom-formal-informal": {
+    en: "Your manager asks for an update on the project. How do you answer politely?",
+    pt: "Seu chefe pede uma atualização do projeto. Como você responde com educação?",
+    hint: "Tom formal: saudação, agradecimento e prazo claro, sem gírias.",
+    starters: ["Good morning.", "Thank you for asking.", "I will send… this afternoon."],
+    model: "Good morning. Thank you for asking. The project is going well, and I will send you the full update this afternoon.",
+    modelPt: "Bom dia. Obrigado por perguntar. O projeto está indo bem e enviarei a atualização completa esta tarde."
+  },
+  "humor-cultura": {
+    en: "Did you watch the game last night? It was crazy, right?",
+    pt: "Você assistiu ao jogo ontem à noite? Foi uma loucura, né?",
+    hint: "Entre no clima: I did! e uma reação leve, como I was on the edge of my seat.",
+    starters: ["I did! It was…", "I was on the edge of my seat.", "What a game!"],
+    model: "I did! It was a great game. I was on the edge of my seat until the very end. What a night!",
+    modelPt: "Assisti! Foi um jogão. Fiquei na ponta da cadeira até o finalzinho. Que noite!"
+  },
+  "debates": {
+    en: "Do you think artificial intelligence will create more jobs or take jobs away? Why?",
+    pt: "Você acha que a inteligência artificial vai criar mais empregos ou tirar empregos? Por quê?",
+    hint: "Posição + motivo + nuance: On one hand… On the other hand… Conclua com In the end…",
+    starters: ["In my opinion,…", "On one hand,…", "On the other hand,…"],
+    model: "In my opinion, artificial intelligence will do both. On one hand, it will take away repetitive tasks. On the other hand, it will create new jobs for people who learn how to use it.",
+    modelPt: "Na minha opinião, a inteligência artificial vai fazer os dois. Por um lado, vai tirar tarefas repetitivas. Por outro, vai criar novos empregos para quem aprender a usá-la."
+  },
+  "ingles-tecnologia": {
+    en: "How can automation help a small business save time?",
+    pt: "Como a automação pode ajudar uma pequena empresa a economizar tempo?",
+    hint: "Exemplo concreto + benefício: Automation can… For example,… So the team can…",
+    starters: ["Automation can…", "For example,…", "So the team can…"],
+    model: "Automation can answer common questions, send reminders, and organize customer information. So the team can spend more time helping people and selling.",
+    modelPt: "A automação pode responder perguntas comuns, enviar lembretes e organizar informações dos clientes. Assim, a equipe pode gastar mais tempo ajudando pessoas e vendendo."
+  },
+  "conversa-natural": {
+    en: "How has your English journey been so far?",
+    pt: "Como tem sido sua jornada com o inglês até agora?",
+    hint: "Soe natural: use contrações (it's, I'm, don't) e ligue as ideias com and / but.",
+    starters: ["It's been…", "I'm learning…", "I'm getting more confident…"],
+    model: "It's been great. I'm learning step by step, and I'm getting more confident every day. I don't translate in my head anymore.",
+    modelPt: "Tem sido ótima. Estou aprendendo passo a passo e ficando mais confiante a cada dia. Não traduzo mais na cabeça."
+  }
+};
+
+function lessonVoicePractice(lesson) {
+  var practice = LESSON_VOICE_PRACTICE[lesson.id];
+  if (!practice) return null;
+  return {
+    id: "aula-voz-" + lesson.id,
+    lessonId: lesson.id,
+    levelCode: lesson.levelCode,
+    en: practice.en,
+    pt: practice.pt,
+    hint: practice.hint,
+    starters: practice.starters,
+    model: practice.model,
+    modelPt: practice.modelPt
+  };
+}
+
+/* ============================================================
    VOZ NATIVA DO NAVEGADOR (Web Speech API)
    ============================================================ */
 
@@ -2724,7 +3081,16 @@ function streakOf(days) {
 var LOCAL_PROGRESS_KEY = "aulas-de-ingles:progresso:v1";
 var MAX_ATTEMPTS = 200;
 function emptyState() {
-  return { progress: [], studyDays: [], speakingAttempts: [], bestSpeakingScores: {} };
+  return {
+    progress: [],
+    studyDays: [],
+    speakingAttempts: [],
+    bestSpeakingScores: {},
+    /* v1.1: prática de voz de cada aula, por lessonId. Backups e
+       progressos da v1.0 não têm este campo — o sanitizeState
+       abaixo completa com {} sem apagar nada do que já existia. */
+    lessonVoicePractice: {}
+  };
 }
 function isRecord(v) { return typeof v === "object" && v !== null && !Array.isArray(v); }
 function clampScore(v) {
@@ -2792,6 +3158,31 @@ function sanitizeState(value) {
     var prev = state.bestSpeakingScores[attempt.questionId] || 0;
     state.bestSpeakingScores[attempt.questionId] = Math.max(prev, attempt.score);
   });
+  if (isRecord(value.lessonVoicePractice)) {
+    Object.keys(value.lessonVoicePractice).forEach(function (lessonId) {
+      var item = value.lessonVoicePractice[lessonId];
+      if (!lessonId || !isRecord(item)) return;
+      var score = clampScore(item.score);
+      var bestScore = clampScore(item.bestScore);
+      if (score === null && bestScore === null) return;
+      state.lessonVoicePractice[lessonId] = {
+        score: score !== null ? score : bestScore,
+        bestScore: Math.max(score || 0, bestScore || 0),
+        attempts: typeof item.attempts === "number" && isFinite(item.attempts)
+          ? Math.max(1, Math.round(item.attempts)) : 1,
+        transcript: typeof item.transcript === "string" ? item.transcript.slice(0, 1200) : "",
+        corrected: typeof item.corrected === "string" ? item.corrected.slice(0, 1200) : "",
+        praise: typeof item.praise === "string" ? item.praise.slice(0, 600) : "",
+        tips: Array.isArray(item.tips)
+          ? item.tips.filter(function (t) { return typeof t === "string"; })
+              .map(function (t) { return t.slice(0, 400); }).slice(0, 3) : [],
+        repeatPhrase: typeof item.repeatPhrase === "string"
+          ? item.repeatPhrase.slice(0, 400) : "",
+        completedAt: typeof item.completedAt === "string" ? item.completedAt : "",
+        updatedAt: typeof item.updatedAt === "string" ? item.updatedAt : ""
+      };
+    });
+  }
   return state;
 }
 function loadLocalState() {
@@ -2827,6 +3218,7 @@ function exportBackup() {
     app: BACKUP_APP_ID,
     type: "backup",
     version: 1,
+    appVersion: "1.1",
     exportedAt: new Date().toISOString(),
     nomeAluno: nomeAluno,
     nomeInstrutor: nomeInstrutor,
@@ -2858,7 +3250,8 @@ function parseBackup(text) {
   if (parsed.type !== undefined && parsed.type !== "backup") return null;
   var candidate = isRecord(parsed.state) ? parsed.state : parsed;
   var fields = ["progress", "studyDays", "speakingAttempts"];
-  var hasField = isRecord(candidate.bestSpeakingScores);
+  var hasField = isRecord(candidate.bestSpeakingScores) ||
+    isRecord(candidate.lessonVoicePractice);
   for (var i = 0; i < fields.length; i++) {
     if (candidate[fields[i]] !== undefined) {
       if (!Array.isArray(candidate[fields[i]])) return null;
@@ -2867,6 +3260,8 @@ function parseBackup(text) {
   }
   if (candidate.bestSpeakingScores !== undefined &&
       !isRecord(candidate.bestSpeakingScores)) return null;
+  if (candidate.lessonVoicePractice !== undefined &&
+      !isRecord(candidate.lessonVoicePractice)) return null;
   if (!hasField) return null;
   var importedStudent = parsed.nomeAluno;
   var importedInstructor = parsed.nomeInstrutor !== undefined
@@ -2956,6 +3351,32 @@ function applyLessonStatus(lessonId, status, score) {
   }
   touchStudyDay(todayKey());
   saveLocalState();
+}
+function lessonVoiceRow(lessonId) {
+  if (!data.lessonVoicePractice) data.lessonVoicePractice = {};
+  return data.lessonVoicePractice[lessonId] || null;
+}
+function lessonVoiceDoneCount() {
+  return ALL_LESSONS.filter(function (l) { return !!lessonVoiceRow(l.id); }).length;
+}
+function applyLessonVoicePractice(lessonId, feedback, transcript) {
+  var existing = lessonVoiceRow(lessonId);
+  var now = new Date().toISOString();
+  data.lessonVoicePractice[lessonId] = {
+    score: feedback.score,
+    bestScore: Math.max(existing ? existing.bestScore || 0 : 0, feedback.score),
+    attempts: (existing ? existing.attempts || 0 : 0) + 1,
+    transcript: transcript,
+    corrected: feedback.corrected,
+    praise: feedback.praise,
+    tips: feedback.tips,
+    repeatPhrase: feedback.repeatPhrase,
+    completedAt: existing && existing.completedAt ? existing.completedAt : now,
+    updatedAt: now
+  };
+  touchStudyDay(todayKey());
+  saveLocalState();
+  return data.lessonVoicePractice[lessonId];
 }
 function applyLessonNote(lessonId, note) {
   var existing = progressRow(lessonId);
@@ -3127,6 +3548,7 @@ function libraryResults() {
       "</div></div>" + '<div class="list-card">';
     lessons.forEach(function (lesson, i) {
       var row = progressRow(lesson.id);
+      var voiceRow = lessonVoiceRow(lesson.id);
       var badgeClass = row && row.status === "done" ? "done" : row && row.status === "started" ? "started" : "";
       var badgeContent = row && row.status === "done" ? icon("check", 18) : String(i + 1);
       html += '<button type="button" class="row-btn" data-action="open-lesson" data-id="' + esc(lesson.id) + '">' +
@@ -3137,6 +3559,10 @@ function libraryResults() {
         '<span class="mi">' + icon(FOCUS_ICON[lesson.focus], 12) + " " + esc(FOCUS_LABEL[lesson.focus]) + "</span>" +
         (row && row.status === "done" && row.score !== null ? "<span>exercício: " + row.score + "%</span>" : "") +
         (row && row.status === "started" ? "<span>em andamento</span>" : "") +
+        (voiceRow
+          ? '<span class="voice-badge done">' + icon("mic", 12) + " voz feita · " +
+            voiceRow.bestScore + "%</span>"
+          : '<span class="voice-badge">' + icon("mic", 12) + " com voz</span>") +
         "</span></span>" + '<span class="chev">' + icon("chevR", 18) + "</span></button>";
     });
     html += "</div></section>";
@@ -3163,7 +3589,8 @@ function libraryView() {
     '<p class="eyebrow">Olá, ' + esc(nomeAluno) + " · " + esc(focusArea) + ", do zero ao fluente</p>" +
     '<div class="hero-row">' + progressRing(pct) + '<div style="min-width:0">' +
     '<h1 class="display">' + esc(headline) + "</h1>" +
-    '<p class="sub">' + done + " de " + TOTAL_LESSONS + " aulas concluídas" +
+    '<p class="sub">' + done + " de " + TOTAL_LESSONS + " aulas concluídas · " +
+    lessonVoiceDoneCount() + " de " + TOTAL_LESSONS + " práticas de voz" +
     (streak > 0
       ? " · " + icon("flame", 14) + " " + streak + " " + (streak === 1 ? "dia" : "dias") + " seguidos estudando"
       : "") +
@@ -3210,14 +3637,39 @@ function openLesson(lessonId) {
   ALL_LESSONS.forEach(function (l) { if (l.id === lessonId) lesson = l; });
   if (!lesson) return;
   if (view === "fala") cleanupSpeaking();
+  cleanupLessonVoice();
   openLessonId = lesson.id;
   var row = progressRow(lesson.id);
+  var voiceRow = lessonVoiceRow(lesson.id);
   lessonUi = {
     answers: lesson.quiz.map(function () { return null; }),
     note: row ? row.note : "",
     myPhrase: "",
-    phraseError: ""
+    phraseError: "",
+    trailVisited: { 1: true },
+    voice: {
+      transcript: voiceRow ? voiceRow.transcript : "",
+      listening: false,
+      micError: "",
+      formError: "",
+      evaluating: false,
+      showModel: false,
+      feedback: voiceRow ? {
+        score: voiceRow.score,
+        bestScore: voiceRow.bestScore,
+        praise: voiceRow.praise,
+        corrected: voiceRow.corrected,
+        tips: voiceRow.tips,
+        repeatPhrase: voiceRow.repeatPhrase,
+        transcript: voiceRow.transcript
+      } : null
+    }
   };
+  if (row && row.status === "done") {
+    lessonUi.trailVisited = { 1: true, 2: true, 3: true, 4: true, 5: true };
+  } else if (voiceRow) {
+    lessonUi.trailVisited = { 1: true, 2: true, 3: true, 4: true };
+  }
   view = "aula";
   hideNotice();
   if (!row) applyLessonStatus(lesson.id, "started", null);
@@ -3232,10 +3684,351 @@ function currentLesson() {
 function sectionTitle(text) {
   return '<h3 class="section-title display">' + esc(text) + "</h3>";
 }
+
+/* ---------- Trilha guiada da aula (v1.1) ----------
+   Cada aula vira uma sequência numerada de 5 passos:
+   1 Entenda em português → 2 Vocabulário e frases úteis →
+   3 Diálogo guiado → 4 Prática de conversação em voz →
+   5 Exercício rápido e concluir aula. O mapa no topo e o
+   botão "Próximo passo" de cada etapa deixam claro onde o
+   aluno está; nada trava: dá para pular direto para qualquer
+   passo ou para a próxima aula. */
+var TRAIL_STEPS = [
+  { n: 1, label: "Entenda", title: "Entenda em português",
+    sub: "A teoria curta da aula, sem enrolação." },
+  { n: 2, label: "Frases", title: "Vocabulário e frases úteis",
+    sub: "Ouça cada frase em velocidade normal ou devagar e repita em voz alta." },
+  { n: 3, label: "Diálogo", title: "Diálogo guiado",
+    sub: "Leia as duas vozes em voz alta, como se estivesse na cena." },
+  { n: 4, label: "Voz", title: "Prática de conversação em voz",
+    sub: "Agora é com você: ouça a pergunta do tema da aula e responda falando." },
+  { n: 5, label: "Quiz", title: "Exercício rápido e concluir aula",
+    sub: "Confira o que aprendeu, anote o essencial e conclua para seguir a trilha." }
+];
+function trailStepStates(lesson, row, voiceRow) {
+  var visited = (lessonUi && lessonUi.trailVisited) || {};
+  var lessonDone = !!(row && row.status === "done");
+  var doneByStep = {
+    1: !!(visited[2] || voiceRow || lessonDone),
+    2: !!(visited[3] || voiceRow || lessonDone),
+    3: !!(visited[4] || voiceRow || lessonDone),
+    4: !!voiceRow,
+    5: lessonDone
+  };
+  var current = 0;
+  TRAIL_STEPS.forEach(function (step) {
+    if (!current && !doneByStep[step.n]) current = step.n;
+  });
+  return { doneByStep: doneByStep, current: current };
+}
+function trailMapHtml(states) {
+  var html = '<nav class="trail-map" aria-label="Trilha da aula: 5 passos">';
+  TRAIL_STEPS.forEach(function (step) {
+    var done = states.doneByStep[step.n];
+    var isCurrent = states.current === step.n;
+    html += '<button type="button" class="trail-map-btn' + (done ? " done" : "") +
+      (isCurrent ? " current" : "") + '" data-action="trail-go" data-step="' + step.n +
+      '"' + (isCurrent ? ' aria-current="step"' : "") +
+      ' aria-label="Passo ' + step.n + ": " + esc(step.title) +
+      (done ? " (feito)" : isCurrent ? " (você está aqui)" : "") + '">' +
+      '<span class="trail-node display">' + (done ? icon("check", 16) : step.n) + "</span>" +
+      '<span class="trail-map-label">' + esc(step.label) + "</span></button>";
+  });
+  return html + "</nav>";
+}
+function trailStepOpen(step, states) {
+  var done = states.doneByStep[step.n];
+  var isCurrent = states.current === step.n;
+  var status = done ? "feito" : isCurrent ? "agora" : "a seguir";
+  return '<section class="trail-step' + (done ? " done" : "") +
+    (isCurrent ? " current" : "") + (step.n === TRAIL_STEPS.length ? " last" : "") +
+    '" id="trail-step-' + step.n + '" aria-labelledby="trail-step-title-' + step.n + '">' +
+    '<span class="trail-step-num display" aria-hidden="true">' +
+    (done ? icon("check", 16) : step.n) + "</span>" +
+    '<div class="trail-step-head"><h3 class="trail-step-title display" id="trail-step-title-' +
+    step.n + '" tabindex="-1">' + step.n + ". " + esc(step.title) + "</h3>" +
+    '<span class="trail-step-status">' + status + "</span></div>" +
+    '<p class="trail-step-sub">' + esc(step.sub) + "</p>";
+}
+function trailNextHtml(step, label) {
+  var next = TRAIL_STEPS[step];
+  if (!next) return "";
+  return '<div class="trail-next"><button type="button" class="btn surface pill" ' +
+    'data-action="trail-next" data-step="' + (step + 1) + '">' +
+    esc(label || ("Próximo passo: " + next.title)) + " " + icon("arrowR", 16) +
+    "</button></div>";
+}
+function scrollToTrailStep(n) {
+  var el = document.getElementById("trail-step-" + n);
+  if (!el) return;
+  var reduceMotion = window.matchMedia &&
+    window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  el.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "start" });
+  var title = document.getElementById("trail-step-title-" + n);
+  if (title) title.focus({ preventScroll: true });
+}
+function goToTrailStep(n) {
+  if (!lessonUi) return;
+  if (!lessonUi.trailVisited) lessonUi.trailVisited = { 1: true };
+  for (var i = 1; i <= n; i++) lessonUi.trailVisited[i] = true;
+  render();
+  scrollToTrailStep(n);
+}
+/* Botões Ouvir / Devagar ao lado de cada frase (speechSynthesis). */
+function audioPairHtml(kind, index, spokenText) {
+  return '<span class="audio-pair">' +
+    '<button type="button" class="audio-btn" data-action="lesson-speak" data-kind="' + kind +
+    '" data-index="' + index + '" data-rate="normal" aria-label="Ouvir em velocidade normal: ' +
+    esc(spokenText) + '">' + icon("volume", 15) + " Ouvir</button>" +
+    '<button type="button" class="audio-btn" data-action="lesson-speak" data-kind="' + kind +
+    '" data-index="' + index + '" data-rate="slow" aria-label="Ouvir devagar: ' +
+    esc(spokenText) + '">Devagar</button></span>';
+}
+
+/* ---------- Prática de voz da aula: microfone com reserva em texto ---------- */
+var lessonRecognitionRef = null;
+function stopLessonListening(silent) {
+  if (lessonRecognitionRef) {
+    try { lessonRecognitionRef.stop(); } catch (e) { /* já parado */ }
+    lessonRecognitionRef = null;
+  }
+  if (lessonUi && lessonUi.voice) lessonUi.voice.listening = false;
+  if (!silent && view === "aula") render();
+}
+function cleanupLessonVoice() {
+  stopLessonListening(true);
+  stopNative();
+}
+function fallbackLessonToText(message) {
+  if (!lessonUi || !lessonUi.voice) return;
+  lessonUi.voice.listening = false;
+  lessonUi.voice.micError = message;
+  render();
+  var input = document.getElementById("lesson-voice-transcript");
+  if (input) input.focus();
+}
+function startLessonListening() {
+  if (!lessonUi || !lessonUi.voice) return;
+  lessonUi.voice.micError = "";
+  lessonUi.voice.formError = "";
+  var Ctor = getRecognitionCtor();
+  if (!Ctor) {
+    fallbackLessonToText("Este aparelho não transcreve a fala sozinho. Escreva aqui o que você disse em voz alta — a correção funciona do mesmo jeito.");
+    return;
+  }
+  stopNative();
+  var recognition = new Ctor();
+  recognition.lang = "en-US";
+  recognition.interimResults = true;
+  recognition.continuous = true;
+  recognition.onresult = function (event) {
+    var finalText = "";
+    var interimText = "";
+    for (var i = event.resultIndex; i < event.results.length; i++) {
+      var result = event.results[i];
+      if (!result) continue;
+      var text = result[0].transcript;
+      if (result.isFinal) finalText += text;
+      else interimText += text;
+    }
+    if (finalText.trim() && lessonUi && lessonUi.voice) {
+      lessonUi.voice.transcript = ((lessonUi.voice.transcript
+        ? lessonUi.voice.transcript.trim() + " " : "") + finalText.trim()).slice(0, 1200);
+      var input = document.getElementById("lesson-voice-transcript");
+      if (input) input.value = lessonUi.voice.transcript;
+    }
+    var interimEl = document.getElementById("lesson-voice-interim");
+    if (interimEl) interimEl.textContent = interimText ? "“" + interimText + "”" : "";
+  };
+  recognition.onerror = function (event) {
+    if (!lessonUi || !lessonUi.voice || view !== "aula") return;
+    if (event.error === "aborted") {
+      lessonUi.voice.listening = false;
+      render();
+    } else if (event.error === "not-allowed" || event.error === "service-not-allowed") {
+      fallbackLessonToText("O microfone não foi liberado. Permita o microfone para este app ou escreva sua resposta abaixo.");
+    } else if (event.error === "no-speech") {
+      lessonUi.voice.listening = false;
+      lessonUi.voice.micError = "Não ouvi nada agora. Tente de novo ou escreva sua resposta abaixo.";
+      render();
+    } else {
+      fallbackLessonToText("Não consegui transcrever aqui. Escreva sua resposta abaixo — a correção funciona do mesmo jeito.");
+    }
+  };
+  recognition.onend = function () {
+    if (lessonUi && lessonUi.voice && lessonUi.voice.listening && view === "aula") {
+      lessonUi.voice.listening = false;
+      render();
+    }
+  };
+  lessonRecognitionRef = recognition;
+  try {
+    recognition.start();
+    lessonUi.voice.listening = true;
+    render();
+  } catch (e) {
+    fallbackLessonToText("Não consegui abrir o microfone agora. Escreva sua resposta abaixo — a correção funciona do mesmo jeito.");
+  }
+}
+function submitLessonVoice() {
+  var lesson = currentLesson();
+  if (!lesson || !lessonUi || !lessonUi.voice) return;
+  var practice = lessonVoicePractice(lesson);
+  if (!practice) return;
+  var transcript = lessonUi.voice.transcript.trim();
+  if (transcript.length < 2) {
+    lessonUi.voice.formError = "Responda falando primeiro — ou escreva aqui o que você disse em inglês.";
+    render();
+    var input = document.getElementById("lesson-voice-transcript");
+    if (input) input.focus();
+    return;
+  }
+  lessonUi.voice.formError = "";
+  lessonUi.voice.micError = "";
+  if (lessonUi.voice.listening) stopLessonListening(true);
+  lessonUi.voice.evaluating = true;
+  render();
+  var lessonId = lesson.id;
+  setTimeout(function () {
+    var feedback = evaluateAnswer(practice, transcript);
+    var saved = applyLessonVoicePractice(lessonId, feedback, transcript);
+    if (lessonUi && lessonUi.voice && openLessonId === lessonId) {
+      lessonUi.voice.evaluating = false;
+      lessonUi.voice.feedback = {
+        score: saved.score,
+        bestScore: saved.bestScore,
+        praise: saved.praise,
+        corrected: saved.corrected,
+        tips: saved.tips,
+        repeatPhrase: saved.repeatPhrase,
+        transcript: saved.transcript
+      };
+      if (view === "aula") {
+        render();
+        var box = document.getElementById("lesson-voice-feedback");
+        if (box) box.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      }
+    }
+  }, 450);
+}
+function lessonVoiceHtml(lesson, practice, voiceRow) {
+  var voice = lessonUi.voice;
+  var recognitionSupported = getRecognitionCtor() !== null;
+  var html = '<div class="voice-practice">' +
+    '<div class="question-box"><p class="ask-label">' + esc(nomeInstrutor) +
+    " pergunta, no tema desta aula:</p>" +
+    '<p class="q-en display">' + esc(practice.en) + "</p>" +
+    '<p class="q-pt">' + esc(practice.pt) + "</p>" +
+    '<div class="audio-actions">' +
+    '<button type="button" class="btn primary listen" data-action="lesson-voice-question" ' +
+    'data-rate="normal" aria-label="Ouvir pergunta em velocidade normal">' +
+    icon("play", 18) + " Ouvir pergunta</button>" +
+    '<button type="button" class="btn surface" data-action="lesson-voice-question" ' +
+    'data-rate="slow" aria-label="Ouvir pergunta devagar">Devagar</button>' +
+    "</div></div>";
+
+  html += '<p class="hint-line">' + icon("bulb", 16) + " <strong>Dica:</strong> " +
+    esc(practice.hint) + "</p>" +
+    '<div class="starters" aria-label="Começos de frase para ajudar">';
+  practice.starters.forEach(function (starter, i) {
+    html += '<button type="button" class="starter" data-action="lesson-voice-starter" data-index="' +
+      i + '" aria-label="Usar começo de frase: ' + esc(starter) + '">' + esc(starter) + "</button>";
+  });
+  html += "</div>";
+
+  if (voiceRow) {
+    html += '<p class="voice-saved-line">' + icon("checkCircle", 18) +
+      " Prática de voz feita · melhor nota " + voiceRow.bestScore + "% · " +
+      voiceRow.attempts + (voiceRow.attempts === 1 ? " tentativa" : " tentativas") + "</p>";
+  }
+
+  html += '<h4 class="your-turn display">Sua vez de falar</h4><div class="voice-actions">';
+  if (voice.listening) {
+    html += '<button type="button" class="btn danger-btn" data-action="lesson-voice-stop">' +
+      icon("square", 18) + " Parar de ouvir</button>";
+  } else {
+    html += '<button type="button" class="btn primary" data-action="lesson-voice-start">' +
+      icon("mic", 19) + " Responder falando</button>";
+  }
+  html += '<button type="button" class="btn surface" data-action="lesson-voice-question" ' +
+    'data-rate="normal">' + icon("rotate", 16) + " Ouvir a pergunta de novo</button></div>";
+  if (voice.listening) {
+    html += '<p class="status-line gold" role="status">Estou ouvindo… fale em inglês, com calma.' +
+      '<span class="interim" id="lesson-voice-interim"></span></p>';
+  }
+  if (!recognitionSupported) {
+    html += '<p class="note-line">Neste aparelho, a fala não vira texto sozinha: fale em voz alta para treinar e escreva abaixo o que você disse. A correção funciona do mesmo jeito.</p>';
+  }
+  if (voice.micError) {
+    html += '<p class="error-line" role="alert">' + esc(voice.micError) + "</p>";
+  }
+
+  html += '<label class="transcript-label" for="lesson-voice-transcript">' +
+    "O que você disse (pode ajustar o texto)</label>" +
+    '<textarea id="lesson-voice-transcript" class="textarea" rows="3" maxlength="1200" ' +
+    'placeholder="Ex.: ' + esc(practice.starters[0]) + '">' +
+    esc(voice.transcript) + "</textarea>";
+  if (voice.formError) {
+    html += '<p class="error-line" role="alert">' + esc(voice.formError) + "</p>";
+  }
+  html += '<button type="button" class="btn primary big" style="margin-top:0.75rem" ' +
+    'data-action="lesson-voice-submit"' + (voice.evaluating ? " disabled" : "") + ">" +
+    icon("cap", 21) + " " +
+    (voice.evaluating ? esc(nomeInstrutor) + " está corrigindo…"
+      : "Pedir correção a " + esc(nomeInstrutor)) + "</button>";
+
+  html += '<button type="button" class="link-btn model-toggle" data-action="lesson-voice-model" ' +
+    'aria-expanded="' + voice.showModel + '">' +
+    (voice.showModel ? "Esconder exemplo de resposta" : "Travei — ver um exemplo de resposta") +
+    "</button>";
+  if (voice.showModel) {
+    html += '<div class="model-box"><p class="en">' + esc(practice.model) + "</p>" +
+      '<p class="pt">' + esc(practice.modelPt) + "</p>" +
+      '<button type="button" class="mini-btn" data-action="lesson-voice-speak" data-kind="model" data-rate="normal">' +
+      icon("volume", 15) + " Ouvir o exemplo</button> " +
+      '<button type="button" class="mini-btn alt" data-action="lesson-voice-speak" data-kind="model" data-rate="slow">' +
+      "Devagar</button></div>";
+  }
+
+  if (voice.feedback) {
+    var fb = voice.feedback;
+    html += '<div class="feedback" id="lesson-voice-feedback" role="status">' +
+      '<div class="feedback-head"><h4 class="display">Correção de ' + esc(nomeInstrutor) + "</h4>" +
+      '<span class="score-pill display">' + fb.score + "%</span></div>" +
+      '<p class="praise">' + esc(fb.praise) + "</p>" +
+      '<p class="cap">Você disse:</p><p class="said">“' + esc(fb.transcript) + "”</p>" +
+      '<p class="cap">Um jeito mais natural:</p><p class="natural">' + esc(fb.corrected) + "</p>" +
+      '<button type="button" class="mini-btn" data-action="lesson-voice-speak" data-kind="natural" data-rate="normal">' +
+      icon("volume", 15) + " Ouvir a versão natural</button> " +
+      '<button type="button" class="mini-btn alt" data-action="lesson-voice-speak" data-kind="natural" data-rate="slow">' +
+      "Devagar</button>";
+    if (fb.tips && fb.tips.length) {
+      html += '<ul class="tips">';
+      fb.tips.forEach(function (tip) { html += "<li>" + esc(tip) + "</li>"; });
+      html += "</ul>";
+    }
+    html += '<div class="repeat-box"><p class="small dim" style="font-weight:600">' +
+      "Agora repita em voz alta, três vezes:</p>" +
+      '<p class="phrase display">' + esc(fb.repeatPhrase) + "</p>" +
+      '<div class="repeat-actions">' +
+      '<button type="button" class="mini-btn alt" data-action="lesson-voice-speak" data-kind="repeat" data-rate="normal">' +
+      icon("volume", 15) + " Ouvir e repetir junto</button>" +
+      '<button type="button" class="mini-btn alt" data-action="lesson-voice-again">' +
+      icon("rotate", 15) + " Tentar de novo</button>" +
+      '<button type="button" class="mini-btn primary" data-action="trail-next" data-step="5">' +
+      "Próximo passo: exercício " + icon("chevR", 15) + "</button>" +
+      "</div></div></div>";
+  }
+  html += "</div>";
+  return html;
+}
+
 function lessonView() {
   var lesson = currentLesson();
   if (!lesson || !lessonUi) return '<p class="empty-msg">Aula não encontrada.</p>';
   var row = progressRow(lesson.id);
+  var voiceRow = lessonVoiceRow(lesson.id);
+  var practice = lessonVoicePractice(lesson);
   var index = ALL_LESSONS.indexOf(lesson);
   var prev = index > 0 ? ALL_LESSONS[index - 1] : null;
   var next = index < ALL_LESSONS.length - 1 ? ALL_LESSONS[index + 1] : null;
@@ -3244,59 +4037,82 @@ function lessonView() {
   var score = answered === lesson.quiz.length
     ? Math.round((correct / lesson.quiz.length) * 100) : null;
   var done = row && row.status === "done";
+  var states = trailStepStates(lesson, row, voiceRow);
 
   var html = '<article class="page">' +
     '<button type="button" class="back-btn" data-action="back-library">' + icon("arrowL", 18) + " Voltar à biblioteca</button>" +
-    '<p class="lesson-kicker">' + esc(lesson.levelCode) + " · " + esc(lesson.levelTitle) + " · " +
+    '<p class="lesson-kicker">Aula ' + (index + 1) + " de " + TOTAL_LESSONS + " · " +
+    esc(lesson.levelCode) + " · " + esc(lesson.levelTitle) + " · " +
     esc(FOCUS_LABEL[lesson.focus]) + " · " + lesson.minutes + " min</p>" +
     '<h2 class="lesson-title display">' + esc(lesson.title) + "</h2>" +
     '<p class="lesson-title-en">' + esc(lesson.titleEn) + "</p>" +
     '<p class="goal">' + icon("sparkles", 16) + " <strong>Meta da aula:</strong> " + esc(lesson.goal) + "</p>";
-  if (done) {
-    html += '<p class="done-line">' + icon("checkCircle", 18) + " Aula concluída" +
-      (row.score !== null ? " · exercício com " + row.score + "%" : "") + "</p>";
+  if (done || voiceRow) {
+    html += '<p class="done-line">' + icon("checkCircle", 18) + " " +
+      (done ? "Aula concluída" +
+        (row.score !== null ? " · exercício com " + row.score + "%" : "") : "Em andamento") +
+      (voiceRow ? " · prática de voz com " + voiceRow.bestScore + "%" : "") + "</p>";
   }
+  html += trailMapHtml(states);
 
-  html += sectionTitle("Entenda em português") + '<div class="prose">';
+  /* Passo 1 — teoria */
+  html += trailStepOpen(TRAIL_STEPS[0], states) + '<div class="prose">';
   lesson.explain.forEach(function (paragraph) { html += "<p>" + esc(paragraph) + "</p>"; });
-  html += "</div>";
+  html += "</div>" + trailNextHtml(1) + "</section>";
 
-  html += sectionTitle("Vocabulário essencial") + '<ul class="vocab-grid">';
-  lesson.vocab.forEach(function (word) {
-    html += '<li class="vocab-card"><span class="en display">' + esc(word.en) + "</span>" +
+  /* Passo 2 — vocabulário e frases, com áudio normal/devagar */
+  html += trailStepOpen(TRAIL_STEPS[1], states) +
+    '<h4 class="trail-subhead display">Vocabulário essencial</h4><ul class="vocab-grid">';
+  lesson.vocab.forEach(function (word, i) {
+    html += '<li class="vocab-card"><span class="grow"><span class="en display">' + esc(word.en) + "</span>" +
       '<span class="pron">(' + esc(word.pron) + ")</span>" +
-      '<span class="pt">' + esc(word.pt) + "</span></li>";
+      '<span class="pt">' + esc(word.pt) + "</span></span>" +
+      audioPairHtml("vocab", i, word.en) + "</li>";
   });
   html += "</ul>" +
-    '<p class="footnote">A pronúncia entre parênteses é uma aproximação para você começar a falar sem medo.</p>';
-
-  html += sectionTitle("Frases para usar hoje") + '<ul class="phrase-list">';
-  lesson.phrases.forEach(function (phrase) {
-    html += '<li class="phrase-card"><span class="en">' + esc(phrase.en) + "</span>" +
-      '<span class="pt">' + esc(phrase.pt) + "</span></li>";
+    '<p class="footnote">A pronúncia entre parênteses é uma aproximação para você começar a falar sem medo.</p>' +
+    '<h4 class="trail-subhead display">Frases para usar hoje</h4><ul class="phrase-list">';
+  lesson.phrases.forEach(function (phrase, i) {
+    html += '<li class="phrase-card"><span class="grow"><span class="en">' + esc(phrase.en) + "</span>" +
+      '<span class="pt">' + esc(phrase.pt) + "</span></span>" +
+      audioPairHtml("phrase", i, phrase.en) + "</li>";
   });
   html += "</ul>";
 
-  html += sectionTitle("Diálogo para praticar em voz alta") + '<div class="dialogue">';
+  html += '<h4 class="trail-subhead display">Ouça a sua frase</h4>' +
+    '<p class="small dim" style="margin-top:0.25rem">Escreva uma frase sua em inglês — sobre seu trabalho, por exemplo — e ouça como ela soa.</p>' +
+    '<div class="phrase-row" style="flex-wrap:wrap">' +
+    '<input id="my-phrase" class="text-input" type="text" aria-label="Sua frase em inglês" value="' +
+    esc(lessonUi.myPhrase) + '" placeholder="Ex.: I build automations for small businesses.">' +
+    '<button type="button" class="btn primary" data-action="speak-my-phrase" data-rate="normal">' + icon("volume", 18) + " Ouvir</button>" +
+    '<button type="button" class="btn surface" data-action="speak-my-phrase" data-rate="slow">Devagar</button></div>';
+  if (lessonUi.phraseError) {
+    html += '<p class="error-line">' + esc(lessonUi.phraseError) + "</p>";
+  }
+  html += trailNextHtml(2) + "</section>";
+
+  /* Passo 3 — diálogo */
+  html += trailStepOpen(TRAIL_STEPS[2], states) + '<div class="dialogue">';
   lesson.dialogue.forEach(function (line, i) {
     html += '<div class="bubble-line' + (i % 2 === 1 ? " mine" : "") + '">' +
       '<span class="who">' + esc(line.who) + "</span>" +
       '<span class="en">' + esc(line.en) + "</span>" +
       '<span class="pt">' + esc(line.pt) + "</span></div>";
   });
-  html += "</div>";
+  html += "</div>" + trailNextHtml(3, "Próximo passo: praticar falando") + "</section>";
 
-  html += sectionTitle("Ouça a sua frase") +
-    '<p class="small dim" style="margin-top:0.25rem">Escreva uma frase sua em inglês — sobre seu trabalho, por exemplo — e ouça como ela soa.</p>' +
-    '<div class="phrase-row">' +
-    '<input id="my-phrase" class="text-input" type="text" aria-label="Sua frase em inglês" value="' +
-    esc(lessonUi.myPhrase) + '" placeholder="Ex.: I build automations for small businesses.">' +
-    '<button type="button" class="btn primary" data-action="speak-my-phrase">' + icon("volume", 18) + " Ouvir</button></div>";
-  if (lessonUi.phraseError) {
-    html += '<p class="error-line">' + esc(lessonUi.phraseError) + "</p>";
+  /* Passo 4 — prática de conversação em voz (novo na v1.1) */
+  html += trailStepOpen(TRAIL_STEPS[3], states);
+  if (practice) {
+    html += lessonVoiceHtml(lesson, practice, voiceRow);
   }
+  if (!voiceRow) {
+    html += trailNextHtml(4, "Pular por agora: ir ao exercício");
+  }
+  html += "</section>";
 
-  html += sectionTitle("Exercício rápido") + '<div class="quiz">';
+  /* Passo 5 — quiz, anotação e concluir */
+  html += trailStepOpen(TRAIL_STEPS[4], states) + '<div class="quiz">';
   lesson.quiz.forEach(function (question, qi) {
     html += "<fieldset><legend>" + (qi + 1) + ". " + esc(question.q) + '</legend><div class="quiz-options">';
     question.options.forEach(function (option, oi) {
@@ -3324,7 +4140,7 @@ function lessonView() {
 
   html += '<p class="tip-box"><strong>Dica de treino:</strong> ' + esc(lesson.tip) + "</p>";
 
-  html += sectionTitle("Minha anotação") +
+  html += '<h4 class="trail-subhead display">Minha anotação</h4>' +
     '<label for="lesson-note" class="sr-only">Anotação pessoal desta aula</label>' +
     '<textarea id="lesson-note" class="textarea" rows="3" maxlength="2000" placeholder="Escreva aqui o que você quer lembrar desta aula…">' +
     esc(lessonUi.note) + "</textarea>" +
@@ -3333,18 +4149,34 @@ function lessonView() {
 
   html += '<div class="complete-zone">';
   if (done) {
-    html += '<button type="button" class="btn surface pill" data-action="reopen-lesson">' +
+    if (next) {
+      html += '<button type="button" class="btn primary big" data-action="open-lesson" data-id="' +
+        esc(next.id) + '">Próxima aula da trilha: ' + esc(next.title) + " " + icon("arrowR", 20) + "</button>" +
+        '<p class="hint-center">' + esc(next.levelCode) + " · " + esc(next.levelTitle) +
+        " · " + next.minutes + " min · com prática de voz</p>";
+    } else {
+      html += '<button type="button" class="btn primary big" data-action="back-library">' +
+        icon("trophy", 20) + " Trilha completa — voltar à biblioteca</button>";
+    }
+    html += '<button type="button" class="btn surface pill" style="margin-top:0.75rem" data-action="reopen-lesson">' +
       icon("rotate", 16) + " Marcar como em andamento</button>";
   } else {
     html += '<button type="button" class="btn green-btn big" data-action="complete-lesson" data-score="' +
       (score === null ? "" : score) + '">' + icon("trophy", 20) + " Concluir esta aula</button>";
-    if (score === null) {
-      html += '<p class="hint-center">Dica: responda ao exercício antes de concluir para registrar sua nota.</p>';
+    var hints = [];
+    if (!voiceRow) hints.push("fazer a prática de voz do passo 4");
+    if (score === null) hints.push("responder ao exercício para registrar sua nota");
+    if (hints.length) {
+      html += '<p class="hint-center">Você pode concluir agora — ou antes ' +
+        hints.join(" e ") + ".</p>";
+    } else if (next) {
+      html += '<p class="hint-center">Tudo feito por aqui. Ao concluir, a próxima da trilha é: ' +
+        esc(next.title) + ".</p>";
     }
   }
-  html += "</div>";
+  html += "</div></section>";
 
-  html += '<nav class="lesson-nav" aria-label="Aula anterior e próxima">';
+  html += '<nav class="lesson-nav" aria-label="Aula anterior e próxima da trilha">';
   if (prev) {
     html += '<button type="button" data-action="open-lesson" data-id="' + esc(prev.id) + '">' +
       '<span class="dir">' + icon("arrowL", 14) + " Anterior</span>" +
@@ -3354,7 +4186,7 @@ function lessonView() {
   }
   if (next) {
     html += '<button type="button" class="next" data-action="open-lesson" data-id="' + esc(next.id) + '">' +
-      '<span class="dir">Próxima ' + icon("arrowR", 14) + "</span>" +
+      '<span class="dir">Próxima da trilha ' + icon("arrowR", 14) + "</span>" +
       '<span class="t">' + esc(next.title) + "</span></button>";
   }
   html += "</nav></article>";
@@ -3465,6 +4297,17 @@ function progressView() {
     html += '<p class="avg-line">Média nos exercícios: <strong>' + avgScore + "%</strong> em " +
       scored.length + " " + (scored.length === 1 ? "aula" : "aulas") + "</p>";
   }
+  var voiceDone = lessonVoiceDoneCount();
+  if (voiceDone > 0) {
+    var voiceBestSum = ALL_LESSONS.reduce(function (sum, l) {
+      var voiceRow = lessonVoiceRow(l.id);
+      return sum + (voiceRow ? voiceRow.bestScore : 0);
+    }, 0);
+    html += '<p class="avg-line">' + icon("mic", 14) +
+      " Práticas de voz das aulas: <strong>" + voiceDone + " de " + TOTAL_LESSONS +
+      "</strong> · média da melhor nota: <strong>" +
+      Math.round(voiceBestSum / voiceDone) + "%</strong></p>";
+  }
 
   html += '<h3 class="section-title display">Últimos 14 dias</h3>' +
     '<div class="days14" aria-label="Dias de estudo nas últimas duas semanas">';
@@ -3535,7 +4378,7 @@ function progressView() {
   if (!progressUi.confirmingReset) {
     html += '<button type="button" class="reset-link" data-action="reset-start">Apagar meu progresso e recomeçar</button>';
   } else {
-    html += '<div class="confirm-box"><p style="font-weight:600">Apagar aulas concluídas, notas, dias de estudo e o histórico da Sala de fala? Isso não tem volta.</p>' +
+    html += '<div class="confirm-box"><p style="font-weight:600">Apagar aulas concluídas, notas, práticas de voz das aulas, dias de estudo e o histórico da Sala de fala? Isso não tem volta.</p>' +
       '<div class="actions">' +
       '<button type="button" class="btn danger-btn pill" data-action="reset-confirm">Sim, apagar tudo</button>' +
       '<button type="button" class="btn surface pill" data-action="reset-cancel">Cancelar</button>' +
@@ -3547,7 +4390,8 @@ function progressView() {
     '<h3 id="backup-title" class="display">Backup do seu progresso</h3>' +
     "<p>Seu progresso fica salvo só neste navegador/aparelho. Limpar o cache " +
     "ou os dados do navegador, ou trocar de navegador/aparelho, apaga esses " +
-    "dados locais. Exporte um backup .json para guardar seu progresso ou " +
+    "dados locais. Exporte um backup .json — ele inclui aulas, notas, " +
+    "práticas de voz, anotações e o histórico da Sala de fala — para guardar seu progresso ou " +
     "levá-lo para outro aparelho — e importe o arquivo quando quiser " +
     "restaurá-lo.</p>" +
     '<div class="backup-actions">' +
@@ -3563,11 +4407,11 @@ function progressView() {
 
   html += '<section class="privacy-card" aria-labelledby="privacy-title">' +
     '<h3 id="privacy-title" class="display">Privacidade dos seus dados</h3>' +
-    "<p>Seu nome, o nome do seu instrutor, aulas concluídas, notas, anotações " +
-    "e o histórico da Sala de fala ficam salvos apenas neste aparelho, no " +
+    "<p>Seu nome, o nome do seu instrutor, aulas concluídas, notas, anotações, " +
+    "as práticas de voz das aulas e o histórico da Sala de fala ficam salvos apenas neste aparelho, no " +
     "armazenamento local do navegador (localStorage). O app não envia seus " +
     "dados para servidores externos.</p>" +
-    "<p>As gravações de voz da Sala de fala são temporárias: servem para você " +
+    "<p>As gravações de voz são temporárias: servem para você " +
     "se ouvir durante a prática, ficam só nesta sessão e não são salvas no " +
     "histórico — o que fica guardado é o texto da sua resposta e a correção. " +
     "Quando você usa o microfone, a transcrição é feita pelo recurso de voz " +
@@ -4309,6 +5153,7 @@ document.addEventListener("click", function (event) {
     var target = el.getAttribute("data-view");
     if (target === view) return;
     if (view === "fala") cleanupSpeaking();
+    if (view === "aula") cleanupLessonVoice();
     if (view === "flashcards") flashUi = null;
     view = target;
     if (view === "fala") sp = freshSpeakingState();
@@ -4318,11 +5163,13 @@ document.addEventListener("click", function (event) {
   } else if (action === "open-lesson") {
     openLesson(el.getAttribute("data-id"));
   } else if (action === "open-speaking") {
+    cleanupLessonVoice();
     view = "fala";
     sp = freshSpeakingState();
     render();
     window.scrollTo({ top: 0 });
   } else if (action === "back-library") {
+    cleanupLessonVoice();
     view = "biblioteca";
     render();
   } else if (action === "focus-chip") {
@@ -4333,6 +5180,92 @@ document.addEventListener("click", function (event) {
     var oi = Number(el.getAttribute("data-o"));
     lessonUi.answers[qi] = oi;
     render("quiz-" + qi + "-" + oi);
+  } else if (action === "trail-go" || action === "trail-next") {
+    goToTrailStep(Number(el.getAttribute("data-step")) || 1);
+  } else if (action === "lesson-speak") {
+    var speakLesson = currentLesson();
+    if (speakLesson) {
+      var speakKind = el.getAttribute("data-kind");
+      var speakIndex = Number(el.getAttribute("data-index"));
+      var speakTextValue = "";
+      if (speakKind === "vocab" && speakLesson.vocab[speakIndex]) {
+        speakTextValue = speakLesson.vocab[speakIndex].en.replace(/\s*\/\s*/g, ", ");
+      } else if (speakKind === "phrase" && speakLesson.phrases[speakIndex]) {
+        speakTextValue = speakLesson.phrases[speakIndex].en;
+      }
+      if (speakTextValue) {
+        var spoken = speakNative(personalizeText(speakTextValue), {
+          lang: "en-US",
+          rate: el.getAttribute("data-rate") === "slow" ? VOICE_RATE_SLOW : VOICE_RATE_NORMAL
+        });
+        if (spoken === null) showNotice("Este aparelho não tem voz para ler a frase.");
+      }
+    }
+  } else if (action === "lesson-voice-question") {
+    var questionLesson = currentLesson();
+    var questionPractice = questionLesson ? lessonVoicePractice(questionLesson) : null;
+    if (questionPractice) {
+      var questionSpoken = speakNative(personalizeText(questionPractice.en), {
+        lang: "en-US",
+        rate: el.getAttribute("data-rate") === "slow" ? VOICE_RATE_SLOW : VOICE_RATE_NORMAL
+      });
+      if (questionSpoken === null) {
+        showNotice("Este aparelho não tem voz — a pergunta está escrita logo acima.");
+      }
+    }
+  } else if (action === "lesson-voice-starter") {
+    var starterLesson = currentLesson();
+    var starterPractice = starterLesson ? lessonVoicePractice(starterLesson) : null;
+    if (starterPractice && lessonUi && lessonUi.voice) {
+      var starterText = starterPractice.starters[Number(el.getAttribute("data-index"))] || "";
+      lessonUi.voice.transcript = ((lessonUi.voice.transcript
+        ? lessonUi.voice.transcript.trim() + " " : "") +
+        personalizeText(starterText).replace("…", " ")).slice(0, 1200);
+      var starterInput = document.getElementById("lesson-voice-transcript");
+      if (starterInput) {
+        starterInput.value = lessonUi.voice.transcript;
+        starterInput.focus();
+      }
+    }
+  } else if (action === "lesson-voice-start") {
+    startLessonListening();
+  } else if (action === "lesson-voice-stop") {
+    stopLessonListening(false);
+  } else if (action === "lesson-voice-submit") {
+    submitLessonVoice();
+  } else if (action === "lesson-voice-model") {
+    if (lessonUi && lessonUi.voice) {
+      lessonUi.voice.showModel = !lessonUi.voice.showModel;
+      render();
+    }
+  } else if (action === "lesson-voice-again") {
+    if (lessonUi && lessonUi.voice) {
+      lessonUi.voice.transcript = "";
+      lessonUi.voice.feedback = null;
+      lessonUi.voice.formError = "";
+      lessonUi.voice.micError = "";
+      render();
+      var againVoiceInput = document.getElementById("lesson-voice-transcript");
+      if (againVoiceInput) againVoiceInput.focus();
+    }
+  } else if (action === "lesson-voice-speak") {
+    var voiceLesson = currentLesson();
+    var voicePractice = voiceLesson ? lessonVoicePractice(voiceLesson) : null;
+    var voiceKind = el.getAttribute("data-kind");
+    var voiceText = "";
+    if (voiceKind === "model" && voicePractice) voiceText = personalizeText(voicePractice.model);
+    else if (voiceKind === "natural" && lessonUi && lessonUi.voice && lessonUi.voice.feedback) {
+      voiceText = lessonUi.voice.feedback.corrected;
+    } else if (voiceKind === "repeat" && lessonUi && lessonUi.voice && lessonUi.voice.feedback) {
+      voiceText = lessonUi.voice.feedback.repeatPhrase;
+    }
+    if (voiceText) {
+      var voiceSpoken = speakNative(voiceText, {
+        lang: "en-US",
+        rate: el.getAttribute("data-rate") === "slow" ? VOICE_RATE_SLOW : VOICE_RATE_NORMAL
+      });
+      if (voiceSpoken === null) showNotice("Este aparelho não tem voz para ler a frase.");
+    }
   } else if (action === "speak-my-phrase") {
     var phrase = (lessonUi.myPhrase || "").trim();
     if (!phrase) {
@@ -4346,7 +5279,10 @@ document.addEventListener("click", function (event) {
       return;
     }
     lessonUi.phraseError = "";
-    speakNative(phrase, { lang: "en-US", rate: 0.92 });
+    speakNative(personalizeText(phrase), {
+      lang: "en-US",
+      rate: el.getAttribute("data-rate") === "slow" ? VOICE_RATE_SLOW : VOICE_RATE_NORMAL
+    });
   } else if (action === "save-note") {
     var lesson = currentLesson();
     if (lesson) {
@@ -4524,6 +5460,8 @@ document.addEventListener("input", function (event) {
     if (results) results.innerHTML = libraryResults();
   } else if (id === "my-phrase" && lessonUi) {
     lessonUi.myPhrase = event.target.value;
+  } else if (id === "lesson-voice-transcript" && lessonUi && lessonUi.voice) {
+    lessonUi.voice.transcript = event.target.value;
   } else if (id === "lesson-note" && lessonUi) {
     lessonUi.note = event.target.value;
   } else if (id === "transcript-input" && sp) {
