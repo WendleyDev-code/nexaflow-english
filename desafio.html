@@ -1,0 +1,919 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="dark" />
+<link rel="icon" href="data:," />
+<title>Desafio 30 Dias — NEXAFlow English</title>
+<meta name="description" content="Desafio 30 Dias NEXAFlow English: 15 minutos por dia, sem falhar. Metas diárias, anotações e selo de conclusão." />
+<style>
+  :root{
+    --bg:#0A0B0D;
+    --card:#14161A;
+    --card-2:#1C1F26;
+    --border:#262A33;
+    --gold:#D4AF37;
+    --neon:#F5C518;
+    --green:#22C55E;
+    --green-dark:#14532D;
+    --text:#F4F1E6;
+    --muted:#A7ACB8;
+    --faint:#6E7482;
+    --danger:#F87171;
+    --radius:16px;
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{
+    margin:0;background:var(--bg);color:var(--text);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+    line-height:1.45;
+    padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
+    overflow-x:hidden;
+  }
+  button,input,textarea{font:inherit}
+  button{cursor:pointer}
+  button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible{
+    outline:2px solid var(--neon);outline-offset:2px;
+  }
+  .wrap{max-width:960px;margin:0 auto;padding:20px 16px 40px}
+
+  /* ---------- Header ---------- */
+  .back-link{
+    display:inline-flex;align-items:center;gap:7px;min-height:36px;
+    padding:6px 12px 6px 8px;border:1px solid var(--border);border-radius:999px;
+    background:var(--card);color:var(--muted);text-decoration:none;font-size:13px;font-weight:600;
+  }
+  .back-link:active{border-color:var(--gold);color:var(--neon)}
+  .back-link svg{width:15px;height:15px;flex:none}
+  header{margin-top:22px;text-align:left}
+  .brand{
+    display:flex;align-items:center;gap:10px;color:var(--gold);
+    font-size:12px;font-weight:800;letter-spacing:.22em;text-transform:uppercase;
+  }
+  .brand .rule{height:1px;flex:0 0 34px;background:linear-gradient(90deg,var(--gold),transparent)}
+  h1{margin:10px 0 4px;font-size:clamp(28px,7vw,42px);line-height:1.12;font-weight:800;letter-spacing:-.01em}
+  h1 .gold{color:var(--neon)}
+  .subtitle{margin:0;color:var(--muted);font-size:16px}
+  .subtitle strong{color:var(--text);font-weight:700}
+
+  /* ---------- Progress ---------- */
+  .progress-card{
+    margin-top:22px;background:linear-gradient(160deg,var(--card-2),var(--card) 60%);
+    border:1px solid var(--border);border-radius:20px;padding:18px;
+  }
+  .progress-top{display:flex;align-items:flex-end;justify-content:space-between;gap:14px;flex-wrap:wrap}
+  .progress-count{font-size:15px;color:var(--muted)}
+  .progress-count strong{color:var(--text);font-size:22px}
+  .progress-pct{font-size:30px;font-weight:800;color:var(--neon);line-height:1}
+  .bar{margin-top:14px;height:12px;border-radius:999px;background:#0E1013;border:1px solid var(--border);overflow:hidden}
+  .bar-fill{
+    height:100%;width:0%;border-radius:999px;
+    background:linear-gradient(90deg,var(--gold),var(--neon));
+    transition:width .55s ease;
+  }
+  .progress-meta{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+  .stat{
+    display:inline-flex;align-items:center;gap:8px;min-height:38px;
+    background:var(--card);border:1px solid var(--border);border-radius:999px;
+    padding:7px 14px;font-size:13.5px;color:var(--muted);
+  }
+  .stat strong{color:var(--text)}
+  .stat svg{width:16px;height:16px;flex:none}
+  .stat .flame{color:var(--neon)}
+  .stat .check{color:var(--green)}
+  .next-step{
+    margin-top:16px;display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;
+    border-top:1px solid var(--border);padding-top:16px;
+  }
+  .next-step p{margin:0;font-size:14.5px;color:var(--muted);flex:1 1 220px}
+  .next-step p strong{color:var(--text)}
+  .btn-gold{
+    min-height:44px;border:0;border-radius:12px;padding:11px 18px;
+    background:linear-gradient(180deg,var(--neon),var(--gold));color:#0A0B0D;
+    font-weight:800;font-size:14.5px;box-shadow:0 3px 0 #8a6d1c;
+  }
+  .btn-gold:active{transform:translateY(2px);box-shadow:0 1px 0 #8a6d1c}
+
+  /* ---------- Celebration ---------- */
+  .celebration{
+    display:none;margin-top:20px;text-align:center;position:relative;overflow:hidden;
+    background:radial-gradient(120% 160% at 50% 0%,#2A2410 0%,var(--card) 62%);
+    border:1px solid var(--gold);border-radius:22px;padding:30px 20px 26px;
+  }
+  .celebration.show{display:block}
+  .medal{
+    width:84px;height:84px;margin:0 auto 14px;border-radius:50%;
+    display:grid;place-items:center;color:#0A0B0D;
+    background:radial-gradient(circle at 32% 28%,#FFE98A,var(--neon) 45%,var(--gold) 78%,#9A7B24);
+    box-shadow:0 0 0 6px rgba(212,175,55,.16),0 10px 28px rgba(245,197,24,.22);
+  }
+  .medal svg{width:40px;height:40px}
+  .celebration h2{margin:0 0 6px;font-size:clamp(22px,6vw,30px)}
+  .celebration p{margin:0 auto 20px;color:var(--muted);max-width:460px;font-size:15px}
+  .celebration .btn-gold{display:inline-flex;align-items:center;gap:9px}
+  .celebration .btn-gold svg{width:17px;height:17px}
+
+  /* ---------- Grid ---------- */
+  .phase{margin-top:30px}
+  .phase-head{display:flex;align-items:baseline;gap:12px;margin-bottom:12px}
+  .phase-head h2{margin:0;font-size:17px;font-weight:800}
+  .phase-head span{color:var(--faint);font-size:13px;white-space:nowrap}
+  .phase-head .rule{flex:1;height:1px;background:var(--border)}
+  .grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+  @media(min-width:640px){.grid{grid-template-columns:repeat(3,1fr);gap:12px}}
+  @media(min-width:920px){.grid{grid-template-columns:repeat(5,1fr)}}
+  .day{
+    text-align:left;border:1px solid var(--border);border-radius:var(--radius);
+    background:var(--card);color:var(--text);padding:13px 13px 12px;min-height:118px;
+    display:flex;flex-direction:column;gap:7px;width:100%;
+    transition:border-color .2s ease,background .2s ease,transform .08s ease;
+  }
+  .day:active{transform:scale(.98)}
+  .day-top{display:flex;align-items:center;justify-content:space-between;gap:8px}
+  .day-num{font-size:12px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--gold)}
+  .day-badge{
+    width:24px;height:24px;border-radius:50%;flex:none;display:grid;place-items:center;
+    border:1.5px solid var(--border);color:transparent;background:var(--card-2);
+  }
+  .day-badge svg{width:13px;height:13px}
+  .day-goal{font-size:13.5px;line-height:1.4;color:#D8DBE2}
+  .day-note{margin-top:auto;font-size:11.5px;color:var(--faint);display:none;align-items:center;gap:5px}
+  .day-note::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--gold);flex:none}
+  .day.has-note .day-note{display:inline-flex}
+  .day.is-current{border-color:var(--gold);background:linear-gradient(165deg,#211D10,var(--card) 65%)}
+  .day.is-current .day-badge{border-color:var(--gold);color:transparent;background:radial-gradient(circle,var(--neon) 0 4px,rgba(245,197,24,.1) 5px)}
+  .day.is-done{background:linear-gradient(165deg,#0F2A1A,#10241A 60%,var(--card));border-color:rgba(34,197,94,.55)}
+  .day.is-done .day-num{color:var(--green)}
+  .day.is-done .day-badge{background:var(--green);border-color:var(--green);color:#06230F}
+  .day.is-done .day-goal{color:#C9E8D4}
+  @media(prefers-reduced-motion:no-preference){
+    .day.is-current{animation:pulse 2.4s ease-in-out infinite}
+    @keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(245,197,24,0)}50%{box-shadow:0 0 0 4px rgba(245,197,24,.13)}}
+  }
+
+  /* ---------- Footer ---------- */
+  footer{margin-top:38px;border-top:1px solid var(--border);padding-top:20px}
+  .backup-note{margin:0 0 14px;color:var(--faint);font-size:13px;max-width:560px}
+  .footer-actions{display:flex;gap:9px;flex-wrap:wrap}
+  .btn-ghost{
+    display:inline-flex;align-items:center;gap:8px;min-height:42px;
+    padding:9px 15px;border-radius:11px;border:1px solid var(--border);
+    background:var(--card);color:var(--muted);font-size:13.5px;font-weight:700;
+  }
+  .btn-ghost:active{border-color:var(--gold);color:var(--neon)}
+  .btn-ghost svg{width:15px;height:15px;flex:none}
+  .btn-ghost.danger:active{border-color:var(--danger);color:var(--danger)}
+  .copyright{margin:18px 0 0;color:var(--faint);font-size:12.5px}
+
+  /* ---------- Modal ---------- */
+  .overlay{
+    position:fixed;inset:0;background:rgba(4,5,7,.72);backdrop-filter:blur(3px);
+    display:none;align-items:flex-end;justify-content:center;z-index:40;
+  }
+  .overlay.open{display:flex}
+  @media(min-width:640px){.overlay{align-items:center;padding:20px}}
+  .sheet{
+    width:100%;max-width:520px;max-height:92dvh;overflow-y:auto;
+    background:var(--card);border:1px solid var(--border);border-bottom:0;
+    border-radius:22px 22px 0 0;padding:22px 20px calc(20px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+  }
+  @media(min-width:640px){.sheet{border-radius:22px;border-bottom:1px solid var(--border);padding-bottom:22px}}
+  .sheet-head{display:flex;align-items:flex-start;justify-content:space-between;gap:14px}
+  .sheet-kicker{font-size:12px;font-weight:800;letter-spacing:.16em;text-transform:uppercase;color:var(--gold)}
+  .sheet h2{margin:5px 0 0;font-size:21px;line-height:1.3}
+  .icon-btn{
+    width:38px;height:38px;flex:none;border-radius:50%;display:grid;place-items:center;
+    border:1px solid var(--border);background:var(--card-2);color:var(--muted);
+  }
+  .icon-btn svg{width:16px;height:16px}
+  .done-toggle{
+    margin-top:18px;display:flex;align-items:center;gap:13px;width:100%;
+    border:1px solid var(--border);border-radius:14px;background:var(--card-2);
+    padding:15px 16px;cursor:pointer;min-height:58px;
+  }
+  .done-toggle input{
+    appearance:none;-webkit-appearance:none;margin:0;cursor:pointer;
+    width:30px;height:30px;flex:none;border-radius:9px;
+    border:2px solid var(--faint);background:transparent;transition:all .15s ease;
+  }
+  .done-toggle input:checked{
+    background:var(--green) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2306230F' stroke-width='3.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6 9 17l-5-5'/%3E%3C/svg%3E") center/17px no-repeat;
+    border-color:var(--green);
+  }
+  .done-toggle .done-label{font-weight:800;font-size:15.5px}
+  .done-toggle .done-hint{display:block;font-weight:500;font-size:12.5px;color:var(--faint);margin-top:1px}
+  .done-toggle.checked{border-color:rgba(34,197,94,.6);background:#0F2A1A}
+  .done-toggle:focus-within{outline:2px solid var(--neon);outline-offset:2px}
+  .field{margin-top:18px}
+  .field label{display:block;font-size:13.5px;font-weight:700;color:var(--muted);margin-bottom:7px}
+  .field input,.field textarea{
+    width:100%;border:1px solid var(--border);border-radius:12px;background:#0E1013;
+    color:var(--text);padding:12px 13px;font-size:15px;min-height:48px;resize:vertical;
+  }
+  .field input::placeholder,.field textarea::placeholder{color:var(--faint)}
+  .field input:focus,.field textarea:focus{border-color:var(--gold);outline:none;box-shadow:0 0 0 3px rgba(212,175,55,.15)}
+  .saved-line{margin-top:12px;font-size:12.5px;color:var(--faint);min-height:18px}
+  .saved-line.ok{color:var(--green)}
+  .sheet-nav{display:flex;gap:9px;margin-top:16px}
+  .sheet-nav .btn-ghost{flex:1;justify-content:center}
+  .sheet-nav .btn-ghost:disabled{opacity:.35;cursor:default}
+
+  .confirm-sheet{text-align:left}
+  .confirm-sheet h2{font-size:20px}
+  .confirm-sheet p{color:var(--muted);font-size:14.5px;margin:10px 0 20px}
+  .confirm-actions{display:flex;gap:9px;flex-wrap:wrap}
+  .confirm-actions button{flex:1;min-height:46px;border-radius:12px;font-weight:800;font-size:14.5px}
+  .btn-danger{border:0;background:#7F1D1D;color:#FECACA}
+  .btn-cancel{border:1px solid var(--border);background:var(--card-2);color:var(--text)}
+
+  .toast{
+    position:fixed;left:50%;transform:translate(-50%,16px);z-index:60;
+    bottom:calc(20px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+    background:var(--card-2);border:1px solid var(--gold);color:var(--text);
+    border-radius:999px;padding:11px 18px;font-size:14px;font-weight:700;
+    opacity:0;pointer-events:none;transition:opacity .25s ease,transform .25s ease;
+    max-width:calc(100vw - 32px);text-align:center;
+  }
+  .toast.show{opacity:1;transform:translate(-50%,0)}
+  .toast.error{border-color:var(--danger)}
+  #confettiCanvas{position:fixed;inset:0;pointer-events:none;z-index:55;display:none}
+  .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <a class="back-link" href="./index.html">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5"/><path d="m12 19-7-7 7-7"/></svg>
+    Voltar para o App
+  </a>
+
+  <header>
+    <div class="brand"><span class="rule"></span>NEXAFlow English</div>
+    <h1>Desafio <span class="gold">30 Dias</span></h1>
+    <p class="subtitle"><strong>15 minutos por dia, sem falhar.</strong> Uma meta curta por dia, direto na sua rotina de estudo.</p>
+  </header>
+
+  <section class="progress-card" aria-label="Seu progresso no desafio">
+    <div class="progress-top">
+      <div class="progress-count"><strong id="progressCount">0/30 dias</strong> · <span id="progressPctText">0%</span> concluído</div>
+      <div class="progress-pct" id="progressPct" aria-hidden="true">0%</div>
+    </div>
+    <div class="bar" role="progressbar" id="progressBar" aria-valuemin="0" aria-valuemax="30" aria-valuenow="0" aria-label="Dias concluídos">
+      <div class="bar-fill" id="progressFill"></div>
+    </div>
+    <div class="progress-meta">
+      <span class="stat">
+        <svg class="flame" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2c1 3.5-.5 5.5-2 7.2C8.6 10.8 7.5 12.4 7.5 14.5A4.6 4.6 0 0 0 12.1 19a4.6 4.6 0 0 0 4.6-4.5c0-1.5-.6-2.7-1.3-3.9-.4 1-1 1.7-1.9 2.1.3-3.4-.3-7.4-1.5-10.7zM12 22a7 7 0 0 1-7-7c0-2.9 1.7-5 3.2-6.9C9.9 6 11.4 4.1 11.4 1.6c0-.4.5-.6.8-.3C14.9 3.9 17 7.2 17 10.6c.8-.5 1.4-1.2 1.8-2.2.1-.4.7-.4.9 0C20.4 9.9 21 11.9 21 15a7 7 0 0 1-7 7h-2z" transform="scale(.92) translate(1,0)"/></svg>
+        Sequência atual: <strong id="streakCount">0 dias</strong>
+      </span>
+      <span class="stat">
+        <svg class="check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
+        <span id="remainingText">Faltam 30 dias</span>
+      </span>
+    </div>
+    <div class="next-step" id="nextStep">
+      <p id="nextStepText"></p>
+      <button type="button" class="btn-gold" id="nextStepBtn">Abrir o dia</button>
+    </div>
+  </section>
+
+  <section class="celebration" id="celebration" aria-label="Conclusão do desafio">
+    <div class="medal" aria-hidden="true">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="9" r="6"/><path d="m8.5 14-2 7 5.5-3 5.5 3-2-7"/><path d="m9.5 9 2 2 3.5-3.5"/></svg>
+    </div>
+    <h2>Desafio 30 Dias concluído!</h2>
+    <p>Você estudou 15 minutos por dia, sem falhar, durante 30 dias. Baixe seu selo, poste e comemore — você mereceu.</p>
+    <button type="button" class="btn-gold" id="downloadSealBtn">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/><path d="M12 15V3"/></svg>
+      Baixar meu selo de conclusão
+    </button>
+  </section>
+
+  <main id="gridRoot"></main>
+
+  <footer>
+    <p class="backup-note">Seu progresso fica salvo automaticamente neste navegador. Limpar o cache ou trocar de aparelho apaga os dados locais — exporte o backup para guardar e importar onde quiser.</p>
+    <div class="footer-actions">
+      <button type="button" class="btn-ghost" id="exportBtn">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/><path d="M12 15V3"/></svg>
+        Exportar progresso
+      </button>
+      <button type="button" class="btn-ghost" id="importBtn">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m17 8-5-5-5 5"/><path d="M12 3v12"/></svg>
+        Importar progresso
+      </button>
+      <button type="button" class="btn-ghost danger" id="restartBtn">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>
+        Recomeçar desafio
+      </button>
+      <input type="file" id="importFile" accept=".json,application/json" class="sr-only" aria-label="Arquivo de progresso em JSON" />
+    </div>
+    <p class="copyright">© 2026 NEXAFlow — Todos os direitos reservados.</p>
+  </footer>
+</div>
+
+<!-- Day detail -->
+<div class="overlay" id="dayOverlay">
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
+    <div class="sheet-head">
+      <div>
+        <div class="sheet-kicker" id="sheetKicker">Dia 1</div>
+        <h2 id="sheetTitle"></h2>
+      </div>
+      <button type="button" class="icon-btn" id="sheetClose" aria-label="Fechar">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>
+      </button>
+    </div>
+
+    <label class="done-toggle" id="doneToggle">
+      <input type="checkbox" id="doneCheckbox" aria-label="Dia concluído" />
+      <span>
+        <span class="done-label">Dia concluído</span>
+        <span class="done-hint">Marque quando terminar a meta de hoje</span>
+      </span>
+    </label>
+
+    <div class="field">
+      <label for="wordField">Palavra ou frase nova de hoje</label>
+      <input type="text" id="wordField" maxlength="140" placeholder="Ex.: Nice to meet you!" autocomplete="off" />
+    </div>
+    <div class="field">
+      <label for="feelingField">Como me senti falando inglês hoje</label>
+      <textarea id="feelingField" rows="2" maxlength="280" placeholder="Ex.: Travei no começo, mas depois fluiu."></textarea>
+    </div>
+    <div class="saved-line" id="savedLine" aria-live="polite"></div>
+
+    <div class="sheet-nav">
+      <button type="button" class="btn-ghost" id="prevDayBtn">← Dia anterior</button>
+      <button type="button" class="btn-ghost" id="nextDayBtn">Próximo dia →</button>
+    </div>
+  </div>
+</div>
+
+<!-- Restart confirmation -->
+<div class="overlay" id="confirmOverlay">
+  <div class="sheet confirm-sheet" role="alertdialog" aria-modal="true" aria-labelledby="confirmTitle" aria-describedby="confirmText">
+    <h2 id="confirmTitle">Recomeçar o desafio?</h2>
+    <p id="confirmText">Todos os dias marcados e suas anotações serão apagados deste navegador. Se quiser guardar, exporte o progresso antes.</p>
+    <div class="confirm-actions">
+      <button type="button" class="btn-cancel" id="confirmCancel">Cancelar</button>
+      <button type="button" class="btn-danger" id="confirmRestart">Sim, recomeçar</button>
+    </div>
+  </div>
+</div>
+
+<canvas id="confettiCanvas" aria-hidden="true"></canvas>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function(){
+  "use strict";
+
+  var STORAGE_KEY = "nexaflow-english:desafio-30-dias:v1";
+  var TOTAL = 30;
+
+  var PHASES = [
+    { title:"Semana 1 · Fundação", range:[1,7] },
+    { title:"Semana 2 · Ritmo", range:[8,14] },
+    { title:"Semana 3 · Conversação", range:[15,21] },
+    { title:"Reta final · Fluência em ação", range:[22,30] }
+  ];
+
+  var GOALS = [
+    "Fazer a Aula 1 + ouvir as frases devagar",
+    "Praticar 5 min na Sala de fala",
+    "Revisar 10 Flashcards + fazer a Aula 2",
+    "Fazer a Aula 3 e repetir 3 frases no microfone",
+    "Ouvir o diálogo da Aula 3 devagar e repetir em voz alta",
+    "Fazer a Aula 4 + revisar os Flashcards que você errou",
+    "Revisão da semana: refazer o quiz da Aula 1 e falar 5 frases",
+    "Fazer a Aula 5 + 5 min na Sala de fala",
+    "Revisar 15 Flashcards e anotar 3 frases úteis",
+    "Fazer a Aula 6 e repetir o diálogo em voz alta",
+    "Praticar 10 min na Sala de fala, perguntas e respostas",
+    "Fazer a Aula 7 + ouvir as frases devagar, palavra por palavra",
+    "Fazer a Aula 8 e acertar 3/3 na repetição no microfone",
+    "Revisão: 20 Flashcards + reler suas anotações dos dias 1 a 13",
+    "Fazer a Aula 9 e se apresentar em inglês, em voz alta",
+    "Sala de fala por 10 min: responda sem ler a tradução",
+    "Fazer a Aula 10 + repetir 5 frases no microfone",
+    "Revisar 20 Flashcards e montar 3 frases suas",
+    "Fazer a Aula 11 e ouvir o diálogo 2 vezes: normal e devagar",
+    "Conversa simulada: 10 min na Sala de fala, tema trabalho",
+    "Revisão da semana: quizzes das Aulas 9 a 11 + 15 Flashcards",
+    "Fazer a Aula 12 e falar por 1 minuto sem parar sobre o seu dia",
+    "Sala de fala por 15 min, focando nas perguntas mais difíceis",
+    "Fazer a Aula 13 + acertar 3/3 na repetição no microfone",
+    "Revisar 30 Flashcards e separar suas 5 frases mais úteis",
+    "Fazer a Aula 14 e praticar o diálogo como se fosse real",
+    "Ensinar alguém: explique 5 frases que você aprendeu",
+    "Fazer a Aula 15 + 10 min na Sala de fala",
+    "Revisão geral: Flashcards + quizzes das suas aulas favoritas",
+    "Dia final: 15 min na Sala de fala + comemore sua evolução"
+  ];
+
+  /* ---------- State ---------- */
+  function emptyState(){ return { version:1, days:{}, updatedAt:null }; }
+
+  function sanitizeDays(raw){
+    var days = {};
+    if(!raw || typeof raw !== "object") return days;
+    for(var n=1; n<=TOTAL; n++){
+      var d = raw[String(n)] || raw[n];
+      if(!d || typeof d !== "object") continue;
+      var entry = {
+        done: d.done === true,
+        word: typeof d.word === "string" ? d.word.slice(0,140) : "",
+        feeling: typeof d.feeling === "string" ? d.feeling.slice(0,280) : ""
+      };
+      if(typeof d.completedAt === "string") entry.completedAt = d.completedAt;
+      if(entry.done || entry.word || entry.feeling) days[String(n)] = entry;
+    }
+    return days;
+  }
+
+  function loadState(){
+    try{
+      var raw = window.localStorage.getItem(STORAGE_KEY);
+      if(!raw) return emptyState();
+      var parsed = JSON.parse(raw);
+      if(!parsed || typeof parsed !== "object") return emptyState();
+      return { version:1, days:sanitizeDays(parsed.days), updatedAt:parsed.updatedAt || null };
+    }catch(e){ return emptyState(); }
+  }
+
+  var state = loadState();
+  var storageOk = true;
+
+  function saveState(){
+    state.updatedAt = new Date().toISOString();
+    try{
+      window.localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      storageOk = true;
+    }catch(e){ storageOk = false; }
+  }
+
+  function dayEntry(n){
+    var key = String(n);
+    if(!state.days[key]) state.days[key] = { done:false, word:"", feeling:"" };
+    return state.days[key];
+  }
+  function isDone(n){ var d = state.days[String(n)]; return !!(d && d.done); }
+  function doneCount(){
+    var c = 0;
+    for(var n=1; n<=TOTAL; n++) if(isDone(n)) c++;
+    return c;
+  }
+  function currentStreak(){
+    var last = 0;
+    for(var n=TOTAL; n>=1; n--){ if(isDone(n)){ last = n; break; } }
+    if(!last) return 0;
+    var streak = 0;
+    for(var i=last; i>=1 && isDone(i); i--) streak++;
+    return streak;
+  }
+  function nextDay(){
+    for(var n=1; n<=TOTAL; n++) if(!isDone(n)) return n;
+    return null;
+  }
+
+  /* ---------- DOM helpers ---------- */
+  function $(id){ return document.getElementById(id); }
+  var toastTimer = null;
+  function toast(msg, isError){
+    var el = $("toast");
+    el.textContent = msg;
+    el.className = "toast show" + (isError ? " error" : "");
+    window.clearTimeout(toastTimer);
+    toastTimer = window.setTimeout(function(){ el.className = "toast"; }, 3200);
+  }
+  var CHECK_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>';
+
+  /* ---------- Grid ---------- */
+  var dayButtons = {};
+  function buildGrid(){
+    var root = $("gridRoot");
+    root.innerHTML = "";
+    dayButtons = {};
+    PHASES.forEach(function(phase){
+      var section = document.createElement("section");
+      section.className = "phase";
+      var head = document.createElement("div");
+      head.className = "phase-head";
+      head.innerHTML = "<h2></h2><span>Dias " + phase.range[0] + "–" + phase.range[1] + '</span><span class="rule"></span>';
+      head.querySelector("h2").textContent = phase.title;
+      section.appendChild(head);
+
+      var grid = document.createElement("div");
+      grid.className = "grid";
+      for(var n=phase.range[0]; n<=phase.range[1]; n++){
+        (function(day){
+          var btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "day";
+          btn.innerHTML =
+            '<span class="day-top"><span class="day-num">Dia ' + day + '</span>' +
+            '<span class="day-badge">' + CHECK_SVG + "</span></span>" +
+            '<span class="day-goal"></span>' +
+            '<span class="day-note">Anotação salva</span>';
+          btn.querySelector(".day-goal").textContent = GOALS[day-1];
+          btn.addEventListener("click", function(){ openDay(day); });
+          grid.appendChild(btn);
+          dayButtons[day] = btn;
+        })(n);
+      }
+      section.appendChild(grid);
+      root.appendChild(section);
+    });
+  }
+
+  /* ---------- Render ---------- */
+  function render(){
+    var count = doneCount();
+    var pct = Math.round(count / TOTAL * 100);
+    var streak = currentStreak();
+    var next = nextDay();
+
+    $("progressCount").textContent = count + "/" + TOTAL + " dias";
+    $("progressPctText").textContent = pct + "%";
+    $("progressPct").textContent = pct + "%";
+    $("progressFill").style.width = pct + "%";
+    $("progressFill").style.minWidth = count > 0 ? "16px" : "0";
+    $("progressBar").setAttribute("aria-valuenow", String(count));
+    $("streakCount").textContent = streak + (streak === 1 ? " dia" : " dias");
+    $("remainingText").textContent = count === TOTAL
+      ? "Desafio completo"
+      : "Faltam " + (TOTAL - count) + (TOTAL - count === 1 ? " dia" : " dias");
+
+    var nextText = $("nextStepText");
+    var nextBtn = $("nextStepBtn");
+    if(next === null){
+      nextText.innerHTML = "<strong>Você completou os 30 dias.</strong> Seu selo de conclusão está logo abaixo.";
+      nextBtn.style.display = "none";
+    }else{
+      nextBtn.style.display = "";
+      nextBtn.textContent = "Abrir o Dia " + next;
+      nextText.innerHTML = "";
+      var strong = document.createElement("strong");
+      strong.textContent = "Próximo passo — Dia " + next + ": ";
+      nextText.appendChild(strong);
+      nextText.appendChild(document.createTextNode(GOALS[next-1]));
+    }
+
+    $("celebration").className = "celebration" + (count === TOTAL ? " show" : "");
+
+    for(var n=1; n<=TOTAL; n++){
+      var btn = dayButtons[n];
+      if(!btn) continue;
+      var d = state.days[String(n)];
+      var hasNote = !!(d && ((d.word && d.word.trim()) || (d.feeling && d.feeling.trim())));
+      btn.className = "day"
+        + (isDone(n) ? " is-done" : "")
+        + (n === next ? " is-current" : "")
+        + (hasNote ? " has-note" : "");
+      btn.setAttribute("aria-label",
+        "Dia " + n + ": " + GOALS[n-1] + (isDone(n) ? " (concluído)" : ""));
+    }
+  }
+
+  /* ---------- Day sheet ---------- */
+  var openDayNumber = null;
+  var savedTimer = null;
+
+  function setSavedLine(text, ok){
+    var el = $("savedLine");
+    el.textContent = text;
+    el.className = "saved-line" + (ok ? " ok" : "");
+  }
+
+  function openDay(n){
+    openDayNumber = n;
+    var d = dayEntry(n);
+    $("sheetKicker").textContent = "Dia " + n + " de " + TOTAL;
+    $("sheetTitle").textContent = GOALS[n-1];
+    $("doneCheckbox").checked = !!d.done;
+    $("doneToggle").className = "done-toggle" + (d.done ? " checked" : "");
+    $("wordField").value = d.word || "";
+    $("feelingField").value = d.feeling || "";
+    setSavedLine(storageOk ? "" : "Atenção: este navegador não permitiu salvar localmente.", false);
+    $("prevDayBtn").disabled = n <= 1;
+    $("nextDayBtn").disabled = n >= TOTAL;
+    $("dayOverlay").className = "overlay open";
+    document.body.style.overflow = "hidden";
+    $("sheetClose").focus();
+  }
+  function closeDay(){
+    openDayNumber = null;
+    $("dayOverlay").className = "overlay";
+    document.body.style.overflow = "";
+  }
+
+  function persistFromSheet(showSaved){
+    if(openDayNumber === null) return;
+    var d = dayEntry(openDayNumber);
+    d.word = $("wordField").value.slice(0,140);
+    d.feeling = $("feelingField").value.slice(0,280);
+    saveState();
+    render();
+    if(showSaved){
+      setSavedLine(storageOk ? "Salvando…" : "Não foi possível salvar neste navegador.", false);
+      window.clearTimeout(savedTimer);
+      savedTimer = window.setTimeout(function(){
+        if(storageOk) setSavedLine("Salvo automaticamente ✓", true);
+      }, 350);
+    }
+  }
+
+  $("doneCheckbox").addEventListener("change", function(){
+    if(openDayNumber === null) return;
+    var before = doneCount();
+    var d = dayEntry(openDayNumber);
+    d.done = $("doneCheckbox").checked;
+    if(d.done) d.completedAt = new Date().toISOString();
+    else delete d.completedAt;
+    $("doneToggle").className = "done-toggle" + (d.done ? " checked" : "");
+    persistFromSheet(true);
+    var after = doneCount();
+    if(d.done && after === TOTAL && before < TOTAL){
+      closeDay();
+      render();
+      launchConfetti();
+      window.setTimeout(function(){
+        $("celebration").scrollIntoView({ behavior:"smooth", block:"center" });
+      }, 60);
+      toast("Desafio 30 Dias concluído. Parabéns!");
+    }else if(d.done){
+      toast("Dia " + openDayNumber + " concluído. Sequência: " + currentStreak() + (currentStreak() === 1 ? " dia" : " dias") + ".");
+    }
+  });
+  $("wordField").addEventListener("input", function(){ persistFromSheet(true); });
+  $("feelingField").addEventListener("input", function(){ persistFromSheet(true); });
+  $("sheetClose").addEventListener("click", closeDay);
+  $("prevDayBtn").addEventListener("click", function(){ if(openDayNumber > 1) openDay(openDayNumber - 1); });
+  $("nextDayBtn").addEventListener("click", function(){ if(openDayNumber < TOTAL) openDay(openDayNumber + 1); });
+  $("dayOverlay").addEventListener("click", function(e){ if(e.target === this) closeDay(); });
+  $("nextStepBtn").addEventListener("click", function(){
+    var n = nextDay();
+    if(n !== null) openDay(n);
+  });
+  document.addEventListener("keydown", function(e){
+    if(e.key !== "Escape") return;
+    if($("confirmOverlay").className.indexOf("open") !== -1) closeConfirm();
+    else if(openDayNumber !== null) closeDay();
+  });
+
+  /* ---------- Export / Import / Restart ---------- */
+  function downloadBlob(blob, filename){
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement("a");
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    window.setTimeout(function(){ URL.revokeObjectURL(url); }, 1500);
+  }
+
+  $("exportBtn").addEventListener("click", function(){
+    var payload = {
+      app: "nexaflow-english-desafio-30-dias",
+      version: 1,
+      exportedAt: new Date().toISOString(),
+      storageKey: STORAGE_KEY,
+      days: sanitizeDays(state.days)
+    };
+    downloadBlob(
+      new Blob([JSON.stringify(payload, null, 2)], { type:"application/json" }),
+      "nexaflow-desafio-30-dias-progresso.json"
+    );
+    toast("Progresso exportado em .json.");
+  });
+
+  $("importBtn").addEventListener("click", function(){ $("importFile").click(); });
+  $("importFile").addEventListener("change", function(){
+    var file = this.files && this.files[0];
+    this.value = "";
+    if(!file) return;
+    var reader = new FileReader();
+    reader.onload = function(){
+      try{
+        var parsed = JSON.parse(String(reader.result || ""));
+        if(!parsed || typeof parsed !== "object") throw new Error("invalid");
+        var rawDays = parsed.days && typeof parsed.days === "object" ? parsed.days : parsed;
+        var days = sanitizeDays(rawDays);
+        var hasAny = Object.keys(days).length > 0;
+        var looksLikeBackup = parsed.app === "nexaflow-english-desafio-30-dias"
+          || parsed.storageKey === STORAGE_KEY
+          || (parsed.days && typeof parsed.days === "object");
+        if(!looksLikeBackup && !hasAny) throw new Error("invalid");
+        state = { version:1, days:days, updatedAt:null };
+        saveState();
+        render();
+        if(doneCount() === TOTAL) launchConfetti();
+        toast("Progresso importado: " + doneCount() + "/30 dias concluídos.");
+      }catch(e){
+        toast("Arquivo inválido. Seu progresso atual não foi alterado.", true);
+      }
+    };
+    reader.onerror = function(){ toast("Não foi possível ler o arquivo.", true); };
+    reader.readAsText(file);
+  });
+
+  function closeConfirm(){
+    $("confirmOverlay").className = "overlay";
+    document.body.style.overflow = "";
+  }
+  $("restartBtn").addEventListener("click", function(){
+    $("confirmOverlay").className = "overlay open";
+    document.body.style.overflow = "hidden";
+    $("confirmCancel").focus();
+  });
+  $("confirmCancel").addEventListener("click", closeConfirm);
+  $("confirmOverlay").addEventListener("click", function(e){ if(e.target === this) closeConfirm(); });
+  $("confirmRestart").addEventListener("click", function(){
+    state = emptyState();
+    saveState();
+    closeConfirm();
+    render();
+    window.scrollTo({ top:0, behavior:"smooth" });
+    toast("Desafio reiniciado. Dia 1, vamos lá!");
+  });
+
+  /* ---------- Gold confetti (pure JS/canvas) ---------- */
+  var confettiRunning = false;
+  function launchConfetti(){
+    if(confettiRunning) return;
+    if(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    var canvas = $("confettiCanvas");
+    var ctx = canvas.getContext("2d");
+    if(!ctx) return;
+    confettiRunning = true;
+    canvas.style.display = "block";
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+    var colors = ["#F5C518","#D4AF37","#FFE98A","#B8912A","#22C55E"];
+    var pieces = [];
+    for(var i=0; i<170; i++){
+      pieces.push({
+        x: Math.random() * canvas.width,
+        y: -30 - Math.random() * canvas.height * 0.45,
+        w: 5 + Math.random() * 7,
+        h: 8 + Math.random() * 10,
+        vy: 2.2 + Math.random() * 3.4,
+        vx: -1.4 + Math.random() * 2.8,
+        rot: Math.random() * Math.PI,
+        vr: -0.12 + Math.random() * 0.24,
+        color: colors[i % colors.length],
+        circle: Math.random() < 0.3
+      });
+    }
+    var start = null;
+    function frame(ts){
+      if(!start) start = ts;
+      var elapsed = ts - start;
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      var alive = false;
+      pieces.forEach(function(p){
+        p.x += p.vx + Math.sin((elapsed / 280) + p.rot) * 0.7;
+        p.y += p.vy;
+        p.rot += p.vr;
+        if(p.y < canvas.height + 30) alive = true;
+        ctx.save();
+        ctx.translate(p.x, p.y);
+        ctx.rotate(p.rot);
+        ctx.globalAlpha = elapsed > 2400 ? Math.max(0, 1 - (elapsed - 2400) / 700) : 1;
+        ctx.fillStyle = p.color;
+        if(p.circle){
+          ctx.beginPath();
+          ctx.arc(0, 0, p.w / 2, 0, Math.PI * 2);
+          ctx.fill();
+        }else{
+          ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+        }
+        ctx.restore();
+      });
+      if(alive && elapsed < 3400){
+        window.requestAnimationFrame(frame);
+      }else{
+        canvas.style.display = "none";
+        confettiRunning = false;
+      }
+    }
+    window.requestAnimationFrame(frame);
+  }
+
+  /* ---------- Completion seal (PNG generated locally) ---------- */
+  function roundRect(ctx, x, y, w, h, r){
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.arcTo(x + w, y, x + w, y + h, r);
+    ctx.arcTo(x + w, y + h, x, y + h, r);
+    ctx.arcTo(x, y + h, x, y, r);
+    ctx.arcTo(x, y, x + w, y, r);
+    ctx.closePath();
+  }
+
+  $("downloadSealBtn").addEventListener("click", function(){
+    var size = 1080;
+    var canvas = document.createElement("canvas");
+    canvas.width = size;
+    canvas.height = size;
+    var ctx = canvas.getContext("2d");
+    if(!ctx){ toast("Não foi possível gerar o selo neste aparelho.", true); return; }
+
+    ctx.fillStyle = "#0A0B0D";
+    ctx.fillRect(0, 0, size, size);
+    var glow = ctx.createRadialGradient(size/2, 330, 40, size/2, 330, 520);
+    glow.addColorStop(0, "rgba(245,197,24,0.20)");
+    glow.addColorStop(1, "rgba(245,197,24,0)");
+    ctx.fillStyle = glow;
+    ctx.fillRect(0, 0, size, size);
+
+    ctx.strokeStyle = "#D4AF37";
+    ctx.lineWidth = 4;
+    roundRect(ctx, 44, 44, size - 88, size - 88, 36);
+    ctx.stroke();
+    ctx.strokeStyle = "rgba(212,175,55,0.35)";
+    ctx.lineWidth = 2;
+    roundRect(ctx, 66, 66, size - 132, size - 132, 28);
+    ctx.stroke();
+
+    ctx.textAlign = "center";
+    ctx.fillStyle = "#D4AF37";
+    ctx.font = "800 34px Arial, sans-serif";
+    ctx.fillText("N E X A F L O W   E N G L I S H", size/2, 168);
+
+    /* Medal */
+    var medalGrad = ctx.createRadialGradient(size/2 - 45, 265, 20, size/2, 330, 150);
+    medalGrad.addColorStop(0, "#FFE98A");
+    medalGrad.addColorStop(0.5, "#F5C518");
+    medalGrad.addColorStop(1, "#9A7B24");
+    ctx.fillStyle = medalGrad;
+    ctx.beginPath();
+    ctx.arc(size/2, 340, 118, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = "rgba(255,233,138,0.8)";
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.arc(size/2, 340, 98, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.strokeStyle = "#0A0B0D";
+    ctx.lineWidth = 22;
+    ctx.lineCap = "round";
+    ctx.lineJoin = "round";
+    ctx.beginPath();
+    ctx.moveTo(size/2 - 52, 342);
+    ctx.lineTo(size/2 - 14, 382);
+    ctx.lineTo(size/2 + 58, 296);
+    ctx.stroke();
+
+    ctx.fillStyle = "#F4F1E6";
+    ctx.font = "800 76px Arial, sans-serif";
+    ctx.fillText("DESAFIO 30 DIAS", size/2, 585);
+    ctx.fillStyle = "#F5C518";
+    ctx.font = "800 62px Arial, sans-serif";
+    ctx.fillText("CONCLUÍDO", size/2, 668);
+
+    ctx.fillStyle = "#A7ACB8";
+    ctx.font = "400 36px Arial, sans-serif";
+    ctx.fillText("15 minutos por dia, sem falhar", size/2, 745);
+    ctx.fillText("30/30 dias de estudo concluídos", size/2, 800);
+
+    var today = new Date();
+    var dateText = today.toLocaleDateString("pt-BR", { day:"numeric", month:"long", year:"numeric" });
+    ctx.fillStyle = "#6E7482";
+    ctx.font = "400 30px Arial, sans-serif";
+    ctx.fillText(dateText, size/2, 890);
+    ctx.fillStyle = "#D4AF37";
+    ctx.font = "700 28px Arial, sans-serif";
+    ctx.fillText("Automatize · Integre · Evolua", size/2, 955);
+
+    if(canvas.toBlob){
+      canvas.toBlob(function(blob){
+        if(blob){
+          downloadBlob(blob, "nexaflow-desafio-30-dias-selo.png");
+          toast("Selo baixado. Poste e comemore!");
+        }else{
+          toast("Não foi possível gerar o selo neste aparelho.", true);
+        }
+      }, "image/png");
+    }else{
+      var a = document.createElement("a");
+      a.href = canvas.toDataURL("image/png");
+      a.download = "nexaflow-desafio-30-dias-selo.png";
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+    }
+  });
+
+  /* ---------- Init ---------- */
+  buildGrid();
+  render();
+})();
+</script>
+</body>
+</html>
