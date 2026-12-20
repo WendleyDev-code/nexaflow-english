@@ -5,24 +5,24 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="color-scheme" content="dark" />
     <meta name="theme-color" content="#0A0B0D" />
-    <meta name="description" content="NEXAFlow English — inglês do zero ao fluente, com foco em conversação e trabalho: 30 aulas em trilha gamificada, prática de voz no microfone, Sala de fala e flashcards." />
+    <meta name="description" content="NEXAFlow English — inglês na prática, do básico ao avançado, com foco em conversação e trabalho: 30 aulas em trilha gamificada, prática de voz no microfone, Sala de fala e flashcards." />
     <!-- Prévia de link (WhatsApp e redes sociais) -->
     <meta property="og:type" content="website" />
     <meta property="og:locale" content="pt_BR" />
     <meta property="og:site_name" content="NEXAFlow English" />
-    <meta property="og:title" content="NEXAFlow English — Do Zero ao Fluente" />
-    <meta property="og:description" content="Inglês do zero ao fluente, com foco em conversação e trabalho: 30 aulas em trilha gamificada, prática de voz no microfone, Sala de fala e flashcards." />
+    <meta property="og:title" content="NEXAFlow English — Destrave seu Inglês na Prática" />
+    <meta property="og:description" content="Inglês na prática, do básico ao avançado, com foco em conversação e trabalho: 30 aulas em trilha gamificada, prática de voz no microfone, Sala de fala e flashcards." />
     <meta property="og:url" content="https://wendleydev-code.github.io/nexaflow-english/" />
     <meta property="og:image" content="https://wendleydev-code.github.io/nexaflow-english/og-image.png" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="NEXAFlow English — Do Zero ao Fluente" />
-    <meta name="twitter:description" content="Inglês do zero ao fluente, com foco em conversação e trabalho: 30 aulas em trilha gamificada, prática de voz no microfone, Sala de fala e flashcards." />
+    <meta name="twitter:title" content="NEXAFlow English — Destrave seu Inglês na Prática" />
+    <meta name="twitter:description" content="Inglês na prática, do básico ao avançado, com foco em conversação e trabalho: 30 aulas em trilha gamificada, prática de voz no microfone, Sala de fala e flashcards." />
     <meta name="twitter:image" content="https://wendleydev-code.github.io/nexaflow-english/og-image.png" />
     <!-- Ícone vazio embutido: evita o navegador buscar /favicon.ico. -->
     <link rel="icon" href="data:," />
-    <title>NEXAFlow English — Do Zero ao Fluente</title>
+    <title>NEXAFlow English — Destrave seu Inglês na Prática</title>
     <style>
 /* ============================================================
    NEXAFlow English — biblioteca em arquivo único
@@ -629,6 +629,12 @@ legend { padding: 0; }
   gap: 0.5rem; text-align: center; font-size: 0.8125rem; color: var(--dim);
 }
 .app-footer .brand-logo { width: 4.5rem; height: auto; opacity: 0.92; }
+.app-footer .support-link {
+  color: #C9B37E; text-decoration: none; overflow-wrap: anywhere;
+}
+.app-footer .support-link:hover, .app-footer .support-link:focus-visible {
+  color: var(--gold-neon, #F5C518); text-decoration: underline; text-underline-offset: 0.2em;
+}
 
 /* ---------- Sala de fala ---------- */
 .question-count { margin-top: 1rem; font-size: 0.875rem; font-weight: 600; color: var(--dim); }
@@ -744,7 +750,7 @@ legend { padding: 0; }
       <div id="app">
         <p class="empty-msg" style="padding:4rem 0">Abrindo sua biblioteca…</p>
       </div>
-      <footer class="app-footer"><span id="footer-brand-logo"></span><span>© 2026 NEXAFlow — Todos os direitos reservados. · v1.0</span></footer>
+      <footer class="app-footer"><span id="footer-brand-logo"></span><span>© 2026 NEXAFlow — Todos os direitos reservados. · v1.0</span><a class="support-link" href="mailto:suporte.nexaflowidiomas@gmail.com">Suporte: suporte.nexaflowidiomas@gmail.com</a></footer>
     </main>
     <div id="toast" class="toast" role="status" hidden></div>
     <nav class="bottom-nav" aria-label="Navegação principal">
@@ -900,7 +906,7 @@ function brandLogoImg(className, alt) {
    CONTEÚDO — as 30 aulas em 5 níveis (A1 a C1)
    ============================================================ */
 
-// Biblioteca de aulas de inglês — do zero ao fluente, com foco em
+// Biblioteca de aulas de inglês — na prática, do básico ao avançado, com foco em
 // conversação e trabalho (área configurável nas variáveis no topo do script).
 // Conteúdo autoral da biblioteca; o progresso do aluno fica salvo no
 // navegador (localStorage).
@@ -4216,7 +4222,7 @@ function welcomeView() {
   var html = '<section class="spine hero welcome-card">' +
     brandLogoImg("brand-logo-hero", "Símbolo oficial da NEXAFlow English") +
     '<p class="brand-signature display">NEXAFlow English</p>' +
-    '<p class="eyebrow">' + esc(focusArea) + ", do zero ao fluente</p>" +
+    '<p class="eyebrow">' + esc(focusArea) + ", na prática, do básico ao avançado</p>" +
     '<h1 class="display">Como posso te chamar?</h1>' +
     '<p class="welcome-text">Oi! Eu vou te acompanhar nas aulas e na Sala de fala. ' +
     "Me diz seu nome e escolha um nome para mim, seu instrutor / agente: " +
@@ -4374,7 +4380,7 @@ function libraryView() {
   var html = gameBarHtml() + '<section class="spine hero">' +
     '<p class="brand-signature with-logo display">' + brandLogoImg("", "") +
     "NEXAFlow English</p>" +
-    '<p class="eyebrow">Olá, ' + esc(nomeAluno) + " · " + esc(focusArea) + ", do zero ao fluente</p>" +
+    '<p class="eyebrow">Olá, ' + esc(nomeAluno) + " · " + esc(focusArea) + ", na prática, do básico ao avançado</p>" +
     '<div class="hero-row">' + progressRing(pct) + '<div style="min-width:0">' +
     '<h1 class="display">' + esc(headline) + "</h1>" +
     '<p class="sub">' + done + " de " + TOTAL_LESSONS + " aulas concluídas · " +
