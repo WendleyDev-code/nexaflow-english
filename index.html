@@ -153,6 +153,7 @@ legend { padding: 0; }
 .instructor-suggestions .suggestion-chip.voice-test-chip {
   display: inline-flex; align-items: center; gap: 0.375rem; color: var(--gold);
 }
+.voice-gender-hint { margin-top: 0.5rem; font-size: 0.8125rem; line-height: 1.5; color: var(--dim); }
 .welcome-submit { margin-top: 1.375rem; width: 100%; justify-content: center; padding: 0.875rem 1.5rem; }
 .welcome-error { margin-top: 0.75rem; font-weight: 700; color: var(--danger); }
 .welcome-hint { margin-top: 0.75rem; font-size: 0.875rem; line-height: 1.55; color: var(--dim); }
@@ -3287,39 +3288,81 @@ function warmUpVoices() {
   });
 }
 
-// Palavras comuns nos nomes das vozes de cada gênero (en-US e pt-BR).
-// A comparação ignora acentos: "João" vira "joao", "Antônio" vira "antonio".
-const VOICE_FEMALE_KEYWORDS = [
-  "female", "samantha", "zira", "jenny", "aria", "victoria", "karen",
-  "moira", "tessa", "maria", "luciana", "francisca", "fernanda",
-  "helena", "sara", "ana", "sofia",
+// Nomes de pessoa comuns nas vozes de cada gênero (en-US e pt-BR).
+// A comparação é por palavra inteira e ignora acentos ("João" vira
+// "joao"): procurar pedaço de palavra engana — "eric" está dentro de
+// "America" e "ana" dentro de "Canada", e nomes assim são só o idioma
+// da voz (no Chrome/Samsung do Android a lista de vozes traz o nome do
+// idioma, ex.: "inglês Estados Unidos", sem dizer o gênero).
+const VOICE_FEMALE_NAMES = [
+  "samantha", "zira", "jenny", "aria", "victoria", "karen", "moira",
+  "tessa", "fiona", "susan", "hazel", "emma", "joanna", "amy", "maria",
+  "luciana", "francisca", "fernanda", "helena", "sara", "ana", "sofia",
+  "camila", "vitoria",
 ];
+const VOICE_MALE_NAMES = [
+  "daniel", "alex", "david", "mark", "guy", "george", "james", "thomas",
+  "arthur", "ryan", "eric", "christopher", "aaron", "rishi", "fred",
+  "brian", "matthew", "justin", "joey", "russell", "oliver", "william",
+  "henry", "jack", "leo", "antonio", "felipe", "fabio", "ricardo", "joao",
+  "lucas", "miguel", "rafael", "thiago", "bruno", "carlos", "paulo", "pedro",
+];
+// Códigos de voz do Google TTS no Android (ex.: en-us-x-tpf-local).
+// Atenção ao gênero de cada código: -x-sfg e -x-tpf são vozes
+// FEMININAS; as masculinas conhecidas são -x-iom, -x-tpc e -x-tpg.
+// (No en-GB: -x-fis é feminina e -x-rjs é masculina.) Trocar isso de
+// lista faz a opção "masculina" escolher a voz feminina do aparelho.
+const VOICE_FEMALE_CODES = ["x-sfg", "x-tpf", "x-fis"];
+const VOICE_MALE_CODES = ["x-iom", "x-tpc", "x-tpg", "x-rjs"];
 // Só vale como voz feminina quando não há outra (é a voz padrão do Chrome).
 const VOICE_FEMALE_WEAK_KEYWORDS = ["google us english"];
-const VOICE_MALE_KEYWORDS = [
-  "male", "david", "mark", "guy", "daniel", "alex", "fred", "aaron",
-  "arthur", "christopher", "eric", "ryan", "antonio", "felipe",
-  "fabio", "ricardo", "joao",
-];
 
 function voiceNameKey(voice) {
-  return String(voice.name || "")
+  // Nome + voiceURI: em alguns navegadores o código da voz só aparece
+  // no voiceURI. "_" vira "-" para "en_us_x_tpf" casar com os códigos.
+  return (String(voice.name || "") + " " + String(voice.voiceURI || ""))
     .toLowerCase()
     .normalize("NFD")
-    .replace(/[\u0300-\u036f]/g, "");
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/_/g, "-");
+}
+
+/**
+ * Gênero reconhecível da voz: "feminina", "masculina" ou null quando
+ * o nome não diz (ex.: nome de idioma no Android). Marcador explícito
+ * ("female"/"male", "feminina"/"masculino", inclusive o "#male_1" /
+ * "#female_2" do Google TTS) vence o código, e o código vence o nome
+ * de pessoa. Tudo por palavra inteira: "female" nunca conta como
+ * "male", e "America" nunca conta como "eric".
+ */
+function voiceGender(voice) {
+  const key = voiceNameKey(voice);
+  const tokens = new Set(key.split(/[^a-z]+/).filter(Boolean));
+  if (tokens.has("female") || tokens.has("feminina") || tokens.has("feminino")) {
+    return "feminina";
+  }
+  if (tokens.has("male") || tokens.has("masculina") || tokens.has("masculino")) {
+    return "masculina";
+  }
+  const hasCode = (code) =>
+    key.includes("-" + code + "-") || key.includes("-" + code + " ") ||
+    key.endsWith("-" + code);
+  if (VOICE_FEMALE_CODES.some(hasCode)) return "feminina";
+  if (VOICE_MALE_CODES.some(hasCode)) return "masculina";
+  if (VOICE_FEMALE_NAMES.some((name) => tokens.has(name))) return "feminina";
+  if (VOICE_MALE_NAMES.some((name) => tokens.has(name))) return "masculina";
+  return null;
+}
+
+function isWeakFemaleVoice(voice) {
+  const key = voiceNameKey(voice);
+  return VOICE_FEMALE_WEAK_KEYWORDS.some((keyword) => key.includes(keyword));
 }
 
 /** A voz combina com o gênero pedido? ("feminina" ou "masculina") */
 function voiceMatchesGender(voice, gender, weak) {
-  const name = voiceNameKey(voice);
-  if (gender === "feminina") {
-    const keywords = weak ? VOICE_FEMALE_WEAK_KEYWORDS : VOICE_FEMALE_KEYWORDS;
-    return keywords.some((keyword) => name.includes(keyword));
-  }
-  if (weak) return false;
-  // "female" contém "male": voz feminina nunca conta como masculina.
-  if (name.includes("female")) return false;
-  return VOICE_MALE_KEYWORDS.some((keyword) => name.includes(keyword));
+  if (weak) return gender === "feminina" && isWeakFemaleVoice(voice);
+  return voiceGender(voice) === gender;
 }
 
 /**
@@ -3333,14 +3376,15 @@ function pickVoiceInfo(lang, gender) {
   const chosenGender = normalizeInstructorVoice(gender) || vozInstrutor;
   const voices = window.speechSynthesis.getVoices();
   if (voices.length === 0) return { voice: null, genderMatched: false };
-  const wanted = (lang || "en-US").toLowerCase().replace("_", "-");
+  const normalizeLang = (value) =>
+    String(value || "").toLowerCase().replace(/_/g, "-");
+  const wanted = normalizeLang(lang || "en-US");
   const prefix = wanted.split("-")[0] ?? wanted;
-  const exact = voices.filter(
-    (v) => v.lang.toLowerCase().replace("_", "-") === wanted,
-  );
-  const sameLanguage = voices.filter((v) =>
-    v.lang.toLowerCase().replace("_", "-").startsWith(`${prefix}-`),
-  );
+  const exact = voices.filter((v) => normalizeLang(v.lang) === wanted);
+  const sameLanguage = voices.filter((v) => {
+    const voiceLang = normalizeLang(v.lang);
+    return voiceLang === prefix || voiceLang.startsWith(`${prefix}-`);
+  });
   const local = (list) => list.filter((v) => v.localService === true);
   const byGender = (list, weak) =>
     list.filter((v) => voiceMatchesGender(v, chosenGender, weak));
@@ -3364,11 +3408,49 @@ function pickVoiceInfo(lang, gender) {
       return { voice: tier.find((v) => v.default) ?? tier[0], genderMatched: true };
     }
   }
-  const fallbackTiers = [local(exact), local(sameLanguage), exact, sameLanguage];
-  for (const tier of fallbackTiers) {
-    if (tier.length > 0) {
-      return { voice: tier.find((v) => v.default) ?? tier[0], genderMatched: false };
+  // Sem voz do gênero escolhido: prefere voz de gênero desconhecido
+  // (nome de idioma, comum no Android) a uma voz reconhecidamente do
+  // gênero oposto, e a voz fraca feminina ("Google US English") só
+  // depois das desconhecidas. Se há mais de uma voz no idioma exato,
+  // a opção masculina não reutiliza a voz padrão do aparelho — que é
+  // a que a opção feminina usa e costuma soar feminina — e sim outra
+  // voz do mesmo idioma; o pitch (em speakNative) faz o resto.
+  const fallbackRank = (voice) => {
+    const recognized = voiceGender(voice);
+    if (recognized === chosenGender) return 0;
+    if (!recognized && !isWeakFemaleVoice(voice)) return 1;
+    if (!recognized) return 2; // fraca feminina, pedindo masculina
+    return 3; // gênero oposto reconhecido
+  };
+  const fallbackPick = (list, exactLanguage) => {
+    if (list.length === 0) return null;
+    const bestRank = Math.min(...list.map(fallbackRank));
+    const seen = new Set();
+    const candidates = list.filter((voice) => {
+      if (fallbackRank(voice) !== bestRank) return false;
+      const identity = voiceNameKey(voice) + "|" + normalizeLang(voice.lang);
+      if (seen.has(identity)) return false; // mesma voz, local e rede
+      seen.add(identity);
+      return true;
+    });
+    const ordered = [
+      ...candidates.filter((v) => v.default),
+      ...candidates.filter((v) => !v.default),
+    ];
+    if (exactLanguage && chosenGender === "masculina" && ordered.length > 1) {
+      return ordered[1];
     }
+    return ordered[0] ?? null;
+  };
+  const fallbackTiers = [
+    { list: local(exact), exactLanguage: true },
+    { list: local(sameLanguage), exactLanguage: false },
+    { list: exact, exactLanguage: true },
+    { list: sameLanguage, exactLanguage: false },
+  ];
+  for (const tier of fallbackTiers) {
+    const voice = fallbackPick(tier.list, tier.exactLanguage);
+    if (voice) return { voice, genderMatched: false };
   }
   return { voice: null, genderMatched: false };
 }
@@ -3463,9 +3545,15 @@ function speakNative(text, options) {
   const gender = normalizeInstructorVoice(options.gender) || vozInstrutor;
   const picked = pickVoiceInfo(lang, gender);
   const voice = picked.voice;
-  // Voz nativa do gênero certo: tom natural. Sem voz do gênero no
-  // aparelho, ajuste leve e natural no tom da voz disponível.
-  const pitch = picked.genderMatched ? 1 : gender === "feminina" ? 1.08 : 0.92;
+  // Voz nativa confirmadamente do gênero certo: tom natural
+  // (pitch 1). Em qualquer outro caso — voz do gênero oposto ou de
+  // gênero desconhecido, que é o comum no Android, onde a lista de
+  // vozes traz só o nome do idioma e a voz padrão soa feminina — o
+  // tom diferencia de forma audível: 0.72 para masculina e 1.18
+  // para feminina. Vale para TODAS as falas (teste, vocabulário,
+  // frases, Sala de fala e modo Devagar), porque todas passam por
+  // aqui e o pitch é definido em cada utterance, antes do speak.
+  const pitch = picked.genderMatched ? 1 : gender === "feminina" ? 1.18 : 0.72;
   // Devagar: divide em palavras mantendo a pontuação colada
   // ("Hello," / "world!") para a entonação ficar natural.
   const parts =
@@ -3500,9 +3588,23 @@ function speakNative(text, options) {
     synth.speak(utterance);
   }
 
-  // Pequeno atraso após o cancel(): no Chrome/Android, falar logo
-  // em seguida faz o navegador ignorar o utterance.rate (modo Devagar).
-  scheduleActive(token, () => speakPart(0), 50);
+  // iPhone/Safari: a primeira palavra/frase sai de forma síncrona,
+  // ainda dentro do toque do aluno — um setTimeout antes dela quebra
+  // a permissão do gesto e a voz fica muda. O setTimeout continua
+  // existindo só entre uma palavra e outra no modo Devagar
+  // (scheduleActive dentro de speakPart).
+  // Se a lista de vozes ainda não carregou no primeiro toque
+  // (getVoices() vazio), não trava: registra o voiceschanged para as
+  // próximas falas já acharem a voz certa e dispara esta utterance
+  // mesmo assim, só com utterance.lang = lang (sem utterance.voice).
+  if (synth.getVoices().length === 0 &&
+      typeof synth.addEventListener === "function") {
+    synth.addEventListener("voiceschanged", function onVoicesReady() {
+      synth.removeEventListener("voiceschanged", onVoicesReady);
+      synth.getVoices();
+    });
+  }
+  speakPart(0);
   return token;
 }
 
@@ -3511,7 +3613,7 @@ function pauseNative(token) {
   if (activePaused) return;
   activePaused = true;
   if (activeTimer !== null) {
-    // Pausou no intervalo entre palavras (ou antes de começar):
+    // Pausou no intervalo entre palavras do modo Devagar:
     // segura o próximo passo até o aluno retomar.
     const fn = activeTimerFn;
     clearActiveTimer();
@@ -4312,7 +4414,12 @@ function instructorVoiceChips(target, onSurface) {
   html += '<button type="button" class="suggestion-chip voice-test-chip" ' +
     'data-action="instructor-voice-test" data-target="' + target + '">' +
     icon("volume", 16) + "Testar voz</button>";
-  return html + "</div>";
+  return html + "</div>" +
+    '<p class="voice-gender-hint">No celular, a voz depende das vozes ' +
+    "instaladas no aparelho; no iPhone, confira se o modo silencioso " +
+    "está desligado. Se as duas opções soarem iguais no Android, " +
+    "troque o mecanismo de texto para fala do aparelho para o do " +
+    "Google e instale uma voz masculina em inglês nas configurações.</p>";
 }
 
 /* Reflete a voz escolhida nos chips já exibidos, sem redesenhar a tela. */
@@ -4372,7 +4479,7 @@ function render(focusKey) {
   else if (view === "progresso") html = progressView();
   appEl.innerHTML = html + livesModalHtml();
   var bottomNav = document.querySelector(".bottom-nav");
-  if (bottomNav) bottomNav.style.display = nomeAluno ? "" : "none";
+  if (bottomNav) bottomNav.style.display = !nomeAluno ? "none" : "";
   var navButtons = document.querySelectorAll(".nav-btn");
   navButtons.forEach(function (btn) {
     var active = btn.getAttribute("data-view") === view ||
