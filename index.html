@@ -5,6 +5,21 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="color-scheme" content="dark" />
     <meta name="theme-color" content="#0A0B0D" />
+    <meta name="description" content="NEXAFlow English — inglês do zero ao fluente, com foco em conversação e trabalho: 30 aulas em trilha gamificada, prática de voz no microfone, Sala de fala e flashcards." />
+    <!-- Prévia de link (WhatsApp e redes sociais) -->
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="pt_BR" />
+    <meta property="og:site_name" content="NEXAFlow English" />
+    <meta property="og:title" content="NEXAFlow English — Do Zero ao Fluente" />
+    <meta property="og:description" content="Inglês do zero ao fluente, com foco em conversação e trabalho: 30 aulas em trilha gamificada, prática de voz no microfone, Sala de fala e flashcards." />
+    <meta property="og:url" content="https://wendleydev-code.github.io/nexaflow-english/" />
+    <meta property="og:image" content="https://wendleydev-code.github.io/nexaflow-english/og-image.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="NEXAFlow English — Do Zero ao Fluente" />
+    <meta name="twitter:description" content="Inglês do zero ao fluente, com foco em conversação e trabalho: 30 aulas em trilha gamificada, prática de voz no microfone, Sala de fala e flashcards." />
+    <meta name="twitter:image" content="https://wendleydev-code.github.io/nexaflow-english/og-image.png" />
     <!-- Ícone vazio embutido: evita o navegador buscar /favicon.ico. -->
     <link rel="icon" href="data:," />
     <title>NEXAFlow English — Do Zero ao Fluente</title>
@@ -132,6 +147,11 @@ legend { padding: 0; }
 }
 .instructor-suggestions.on-surface .suggestion-chip.active {
   background: var(--accent); border-color: var(--accent); color: var(--on-accent);
+}
+.voice-gender-label { margin-top: 0.875rem; font-size: 0.875rem; font-weight: 600; color: var(--dim); }
+.instructor-suggestions.voice-gender-chips { margin-top: 0.5rem; align-items: center; }
+.instructor-suggestions .suggestion-chip.voice-test-chip {
+  display: inline-flex; align-items: center; gap: 0.375rem; color: var(--gold);
 }
 .welcome-submit { margin-top: 1.375rem; width: 100%; justify-content: center; padding: 0.875rem 1.5rem; }
 .welcome-error { margin-top: 0.75rem; font-weight: 700; color: var(--danger); }
@@ -773,6 +793,12 @@ const NOME_INSTRUTOR_STORAGE_KEY = "NOME_INSTRUTOR";
 /** Sugestões rápidas de nome para o instrutor / agente. */
 const SUGESTOES_NOME_INSTRUTOR = ["Mentor", "Arthur", "Sofia", "John"];
 
+/** Chave do gênero da voz do instrutor salvo neste navegador. */
+const VOZ_INSTRUTOR_STORAGE_KEY = "aulas-de-ingles:voz-instrutor:v1";
+
+/** Gênero da voz do instrutor quando o aluno ainda não escolheu. */
+const VOZ_INSTRUTOR_PADRAO = "masculina";
+
 /** Chave do nome do aluno salvo neste navegador. */
 const NOME_ALUNO_STORAGE_KEY = "aulas-de-ingles:nome-aluno:v1";
 
@@ -815,6 +841,29 @@ function saveInstructorName(name) {
     /* Sem localStorage (modo privado etc.) o nome vale nesta sessão. */
   }
   return nomeInstrutor;
+}
+function normalizeInstructorVoice(value) {
+  return value === "feminina" || value === "masculina" ? value : "";
+}
+function loadInstructorVoice() {
+  try {
+    return normalizeInstructorVoice(
+      window.localStorage.getItem(VOZ_INSTRUTOR_STORAGE_KEY)
+    ) || VOZ_INSTRUTOR_PADRAO;
+  } catch (e) {
+    return VOZ_INSTRUTOR_PADRAO;
+  }
+}
+/** Gênero da voz do instrutor escolhido pelo aluno; "masculina" por padrão. */
+let vozInstrutor = loadInstructorVoice();
+function saveInstructorVoice(value) {
+  vozInstrutor = normalizeInstructorVoice(value) || VOZ_INSTRUTOR_PADRAO;
+  try {
+    window.localStorage.setItem(VOZ_INSTRUTOR_STORAGE_KEY, vozInstrutor);
+  } catch (e) {
+    /* Sem localStorage (modo privado etc.) a escolha vale nesta sessão. */
+  }
+  return vozInstrutor;
 }
 /** Troca os marcadores {{nome}} e {{instrutor}} do conteúdo. */
 function personalizeText(text) {
@@ -3123,9 +3172,52 @@ function warmUpVoices() {
   });
 }
 
-function pickVoice(lang) {
+// Palavras comuns nos nomes das vozes de cada gênero (en-US e pt-BR).
+// A comparação ignora acentos: "João" vira "joao", "Antônio" vira "antonio".
+const VOICE_FEMALE_KEYWORDS = [
+  "female", "samantha", "zira", "jenny", "aria", "victoria", "karen",
+  "moira", "tessa", "maria", "luciana", "francisca", "fernanda",
+  "helena", "sara", "ana", "sofia",
+];
+// Só vale como voz feminina quando não há outra (é a voz padrão do Chrome).
+const VOICE_FEMALE_WEAK_KEYWORDS = ["google us english"];
+const VOICE_MALE_KEYWORDS = [
+  "male", "david", "mark", "guy", "daniel", "alex", "fred", "aaron",
+  "arthur", "christopher", "eric", "ryan", "antonio", "felipe",
+  "fabio", "ricardo", "joao",
+];
+
+function voiceNameKey(voice) {
+  return String(voice.name || "")
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "");
+}
+
+/** A voz combina com o gênero pedido? ("feminina" ou "masculina") */
+function voiceMatchesGender(voice, gender, weak) {
+  const name = voiceNameKey(voice);
+  if (gender === "feminina") {
+    const keywords = weak ? VOICE_FEMALE_WEAK_KEYWORDS : VOICE_FEMALE_KEYWORDS;
+    return keywords.some((keyword) => name.includes(keyword));
+  }
+  if (weak) return false;
+  // "female" contém "male": voz feminina nunca conta como masculina.
+  if (name.includes("female")) return false;
+  return VOICE_MALE_KEYWORDS.some((keyword) => name.includes(keyword));
+}
+
+/**
+ * Escolhe a voz no idioma pedido combinando com o gênero escolhido
+ * pelo aluno. Devolve { voice, genderMatched }: genderMatched é
+ * true só quando achou uma voz nativa do gênero certo; quando não
+ * acha (ex.: aparelho com uma única voz instalada), devolve a voz
+ * disponível normalmente e quem chama ajusta o tom (pitch).
+ */
+function pickVoiceInfo(lang, gender) {
+  const chosenGender = normalizeInstructorVoice(gender) || vozInstrutor;
   const voices = window.speechSynthesis.getVoices();
-  if (voices.length === 0) return null;
+  if (voices.length === 0) return { voice: null, genderMatched: false };
   const wanted = (lang || "en-US").toLowerCase().replace("_", "-");
   const prefix = wanted.split("-")[0] ?? wanted;
   const exact = voices.filter(
@@ -3134,20 +3226,40 @@ function pickVoice(lang) {
   const sameLanguage = voices.filter((v) =>
     v.lang.toLowerCase().replace("_", "-").startsWith(`${prefix}-`),
   );
+  const local = (list) => list.filter((v) => v.localService === true);
+  const byGender = (list, weak) =>
+    list.filter((v) => voiceMatchesGender(v, chosenGender, weak));
   // Vozes locais respeitam melhor a redução de velocidade (rate);
   // vozes remotas/nuvem costumam ignorá-la no Android/Chrome.
-  // Preferência: local no idioma exato, local no mesmo idioma
-  // (prefixo, ex.: en-), e só então o fallback de antes.
-  const tiers = [
-    exact.filter((v) => v.localService === true),
-    sameLanguage.filter((v) => v.localService === true),
-    exact,
-    sameLanguage,
+  // Preferência: gênero certo no idioma exato/mesmo idioma, local
+  // primeiro; depois a voz fraca do gênero (Google US English); e
+  // só então o fallback de antes (qualquer voz do idioma).
+  const genderTiers = [
+    byGender(local(exact)),
+    byGender(local(sameLanguage)),
+    byGender(exact),
+    byGender(sameLanguage),
+    byGender(local(exact), true),
+    byGender(local(sameLanguage), true),
+    byGender(exact, true),
+    byGender(sameLanguage, true),
   ];
-  for (const tier of tiers) {
-    if (tier.length > 0) return tier.find((v) => v.default) ?? tier[0];
+  for (const tier of genderTiers) {
+    if (tier.length > 0) {
+      return { voice: tier.find((v) => v.default) ?? tier[0], genderMatched: true };
+    }
   }
-  return null;
+  const fallbackTiers = [local(exact), local(sameLanguage), exact, sameLanguage];
+  for (const tier of fallbackTiers) {
+    if (tier.length > 0) {
+      return { voice: tier.find((v) => v.default) ?? tier[0], genderMatched: false };
+    }
+  }
+  return { voice: null, genderMatched: false };
+}
+
+function pickVoice(lang, gender) {
+  return pickVoiceInfo(lang, gender).voice;
 }
 
 // Só uma fala por vez: começar outra avisa quem estava falando
@@ -3233,7 +3345,12 @@ function speakNative(text, options) {
 
   const lang = options.lang ?? "en-US";
   const rate = options.rate ?? VOICE_RATE_NORMAL;
-  const voice = pickVoice(lang);
+  const gender = normalizeInstructorVoice(options.gender) || vozInstrutor;
+  const picked = pickVoiceInfo(lang, gender);
+  const voice = picked.voice;
+  // Voz nativa do gênero certo: tom natural. Sem voz do gênero no
+  // aparelho, ajuste leve e natural no tom da voz disponível.
+  const pitch = picked.genderMatched ? 1 : gender === "feminina" ? 1.08 : 0.92;
   // Devagar: divide em palavras mantendo a pontuação colada
   // ("Hello," / "world!") para a entonação ficar natural.
   const parts =
@@ -3248,6 +3365,7 @@ function speakNative(text, options) {
     const utterance = new SpeechSynthesisUtterance(parts[index]);
     utterance.lang = lang;
     utterance.rate = rate;
+    utterance.pitch = pitch;
     if (voice) utterance.voice = voice;
     let settled = false;
     const done = (error) => {
@@ -3585,6 +3703,7 @@ function exportBackup() {
     exportedAt: new Date().toISOString(),
     nomeAluno: nomeAluno,
     nomeInstrutor: nomeInstrutor,
+    vozInstrutor: vozInstrutor,
     state: data
   };
   var blob = new Blob([JSON.stringify(backup, null, 2)], { type: "application/json" });
@@ -3642,12 +3761,16 @@ function parseBackup(text) {
     ? parsed.nomeInstrutor : parsed.NOME_INSTRUTOR;
   if (importedStudent !== undefined && typeof importedStudent !== "string") return null;
   if (importedInstructor !== undefined && typeof importedInstructor !== "string") return null;
+  /* Backups antigos não têm vozInstrutor: a preferência atual fica como está. */
+  var importedVoice = parsed.vozInstrutor;
+  if (importedVoice !== undefined && !normalizeInstructorVoice(importedVoice)) return null;
   var state = sanitizeState(candidate);
   if (!state) return null;
   return {
     state: state,
     nomeAluno: normalizeStudentName(importedStudent),
-    nomeInstrutor: normalizeStudentName(importedInstructor)
+    nomeInstrutor: normalizeStudentName(importedInstructor),
+    vozInstrutor: normalizeInstructorVoice(importedVoice)
   };
 }
 function importBackupFile(file) {
@@ -3674,6 +3797,7 @@ function importBackupFile(file) {
     saveLocalState();
     if (backup.nomeAluno) saveStudentName(backup.nomeAluno);
     if (backup.nomeInstrutor) saveInstructorName(backup.nomeInstrutor);
+    if (backup.vozInstrutor) saveInstructorVoice(backup.vozInstrutor);
     progressUi.confirmingReset = false;
     progressUi.nameDraft = null;
     progressUi.instructorDraft = null;
@@ -4055,6 +4179,38 @@ function instructorSuggestionChips(target, currentValue, onSurface) {
   return html + "</div>";
 }
 
+/* Seletor do gênero da voz do instrutor, logo abaixo das sugestões de nome. */
+function instructorVoiceChips(target, onSurface) {
+  var options = [
+    { value: "masculina", label: "Voz masculina" },
+    { value: "feminina", label: "Voz feminina" }
+  ];
+  var html = '<p class="voice-gender-label">Voz do instrutor</p>' +
+    '<div class="instructor-suggestions voice-gender-chips' + (onSurface ? " on-surface" : "") +
+    '" role="group" aria-label="Gênero da voz do instrutor">';
+  options.forEach(function (option) {
+    var active = vozInstrutor === option.value;
+    html += '<button type="button" class="suggestion-chip' + (active ? " active" : "") +
+      '" aria-pressed="' + active + '" data-action="instructor-voice" data-target="' +
+      target + '" data-value="' + option.value + '">' + option.label + "</button>";
+  });
+  html += '<button type="button" class="suggestion-chip voice-test-chip" ' +
+    'data-action="instructor-voice-test" data-target="' + target + '">' +
+    icon("volume", 16) + "Testar voz</button>";
+  return html + "</div>";
+}
+
+/* Reflete a voz escolhida nos chips já exibidos, sem redesenhar a tela. */
+function syncVoiceChips() {
+  document.querySelectorAll(".voice-gender-chips").forEach(function (group) {
+    group.querySelectorAll('[data-action="instructor-voice"]').forEach(function (chipBtn) {
+      var isChosen = chipBtn.getAttribute("data-value") === vozInstrutor;
+      chipBtn.classList.toggle("active", isChosen);
+      chipBtn.setAttribute("aria-pressed", String(isChosen));
+    });
+  });
+}
+
 function welcomeView() {
   var focusArea = AREA_FOCO_TRABALHO.charAt(0).toUpperCase() + AREA_FOCO_TRABALHO.slice(1);
   var html = '<section class="spine hero welcome-card">' +
@@ -4077,6 +4233,7 @@ function welcomeView() {
     'placeholder="Ex.: Mentor — ou digite o nome que quiser" value="' +
     esc(welcomeUi.instructorDraft) + '" data-focus-key="welcome-instructor">' +
     instructorSuggestionChips("welcome", welcomeUi.instructorDraft, false) +
+    instructorVoiceChips("welcome", false) +
     "</div>";
   if (welcomeUi.error) {
     html += '<p class="welcome-error" role="alert">' + esc(welcomeUi.error) + "</p>";
@@ -5336,6 +5493,7 @@ function progressView() {
     'placeholder="Ex.: Mentor — ou digite o nome que quiser" value="' +
     esc(instructorValue) + '" data-focus-key="progress-instructor">' +
     instructorSuggestionChips("progress", instructorValue, true) +
+    instructorVoiceChips("progress", true) +
     '<p class="small dim" style="margin-top:0.5rem">Se deixar em branco, seu instrutor se chama ' +
     esc(NOME_INSTRUTOR_PADRAO) + ".</p></div>" +
     "</div>" +
@@ -6132,6 +6290,30 @@ document.addEventListener("click", function (event) {
         chipBtn.setAttribute("aria-pressed", String(isChosen));
       });
     }
+    /* Sugestão pronta também marca a voz combinando; dá para trocar depois. */
+    if (chosen === "Sofia") saveInstructorVoice("feminina");
+    else if (chosen === "Arthur" || chosen === "John" || chosen === "Mentor") {
+      saveInstructorVoice("masculina");
+    }
+    syncVoiceChips();
+    return;
+  }
+
+  if (action === "instructor-voice") {
+    saveInstructorVoice(el.getAttribute("data-value"));
+    syncVoiceChips();
+    return;
+  }
+
+  if (action === "instructor-voice-test") {
+    var testSpoken = speakNative("Hello! Nice to meet you.", {
+      lang: "en-US",
+      rate: VOICE_RATE_NORMAL,
+      gender: vozInstrutor
+    });
+    if (testSpoken === null) {
+      showNotice("Este aparelho não tem voz do navegador para testar.");
+    }
     return;
   }
   if (!nomeAluno) return;
@@ -6634,6 +6816,9 @@ window.addEventListener("storage", function (event) {
     render();
   } else if (event.key === NOME_INSTRUTOR_STORAGE_KEY) {
     nomeInstrutor = loadInstructorName();
+    render();
+  } else if (event.key === VOZ_INSTRUTOR_STORAGE_KEY) {
+    vozInstrutor = loadInstructorVoice();
     render();
   }
 });
