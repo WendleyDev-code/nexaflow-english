@@ -3472,6 +3472,28 @@ let activeTimer = null;
 let activeTimerFn = null;
 let activePaused = false;
 let pendingResume = null;
+// Referência global à utterance atual: sem ela o Safari (iOS) pode
+// coletar o objeto pelo garbage collector no meio da fala e a voz
+// some sem disparar onend/onerror. Nunca limpar ao terminar: a
+// próxima fala simplesmente substitui a referência.
+let activeUtterance = null;
+let voiceUnlocked = false;
+let voicesChangedHooked = false;
+
+/**
+ * Cancela a voz SOMENTE se houver algo falando ou na fila. Chamar
+ * synth.cancel() com nada falando, logo antes de synth.speak(), é o
+ * bug clássico do Safari: a utterance seguinte é descartada em
+ * silêncio e o iPhone fica mudo. Quando cancela, quem chama fala de
+ * forma síncrona logo em seguida (e o watchdog de speakNative
+ * re-dispara uma vez se mesmo assim a fala não começar).
+ */
+function cancelSpeechIfBusy(synth) {
+  if (synth.speaking || synth.pending) {
+    synth.resume(); // destrava um cancel() feito com a voz pausada
+    synth.cancel();
+  }
+}
 
 function clearActiveTimer() {
   if (activeTimer !== null) clearTimeout(activeTimer);
@@ -3521,15 +3543,18 @@ function speakNative(text, options) {
   if (!isSpeechSynthesisSupported() || typeof text !== "string" || !text.trim()) return null;
   const synth = window.speechSynthesis;
 
-  // Interrompe a fala anterior: limpa o timer pendente da fila
-  // lenta, cancela a voz e avisa o onEnd de quem estava falando.
+  // Interrompe a fala anterior: limpa o timer pendente da fila lenta
+  // e avisa o onEnd de quem estava falando. NÃO chama cancel() se
+  // nada estiver falando/na fila — no Safari isso mata a utterance
+  // seguinte (era a causa do iPhone mudo mesmo com a primeira fala
+  // síncrona). Tudo aqui é síncrono, ainda dentro do toque do aluno:
+  // nenhum setTimeout/Promise/await antes do primeiro synth.speak().
   clearActiveTimer();
   pendingResume = null;
   activePaused = false;
   const previousOnEnd = activeOnEnd;
   activeOnEnd = null;
-  synth.resume(); // destrava um cancel() feito com a voz pausada
-  synth.cancel();
+  cancelSpeechIfBusy(synth);
   previousOnEnd?.();
   // O onEnd anterior pode ter mexido no estado; limpa de novo.
   clearActiveTimer();
@@ -3543,8 +3568,37 @@ function speakNative(text, options) {
   const lang = options.lang ?? "en-US";
   const rate = options.rate ?? VOICE_RATE_NORMAL;
   const gender = normalizeInstructorVoice(options.gender) || vozInstrutor;
-  const picked = pickVoiceInfo(lang, gender);
-  const voice = picked.voice;
+
+  // Se a lista de vozes ainda não carregou (getVoices() vazio, comum
+  // no primeiro toque no iOS), NÃO espera o voiceschanged: esta fala
+  // sai só com utterance.lang e o evento fica registrado para as
+  // próximas já acharem a voz certa.
+  const voices = synth.getVoices();
+  let picked = { voice: null, genderMatched: false };
+  if (voices.length > 0) {
+    picked = pickVoiceInfo(lang, gender);
+  } else if (!voicesChangedHooked && typeof synth.addEventListener === "function") {
+    voicesChangedHooked = true;
+    synth.addEventListener("voiceschanged", function onVoicesReady() {
+      synth.removeEventListener("voiceschanged", onVoicesReady);
+      voicesChangedHooked = false;
+      synth.getVoices();
+    });
+  }
+  // Só atribui a voz se ela existir de fato na lista atual e for do
+  // mesmo idioma pedido: voz de outro idioma (ou fora da lista) o
+  // Safari recusa em silêncio e a fala não sai.
+  let voice = picked.voice;
+  if (voice) {
+    const prefix = String(lang).toLowerCase().split("-")[0];
+    const voiceLang = String(voice.lang || "").toLowerCase().replace(/_/g, "-");
+    const inList = voices.some((v) => v === voice ||
+      (v.name === voice.name && String(v.lang || "").toLowerCase().replace(/_/g, "-") === voiceLang));
+    if (!inList || !(voiceLang === prefix || voiceLang.startsWith(prefix + "-"))) {
+      voice = null;
+      picked = { voice: null, genderMatched: false };
+    }
+  }
   // Voz nativa confirmadamente do gênero certo: tom natural
   // (pitch 1). Em qualquer outro caso — voz do gênero oposto ou de
   // gênero desconhecido, que é o comum no Android, onde a lista de
@@ -3556,8 +3610,8 @@ function speakNative(text, options) {
   const pitch = picked.genderMatched ? 1 : gender === "feminina" ? 1.18 : 0.72;
   // Devagar: divide em palavras mantendo a pontuação colada
   // ("Hello," / "world!") para a entonação ficar natural.
-  const parts =
-    rate <= VOICE_RATE_SLOW ? text.trim().split(/\s+/).filter(Boolean) : [text];
+  const slow = rate <= VOICE_RATE_SLOW;
+  const parts = slow ? text.trim().split(/\s+/).filter(Boolean) : [text];
 
   function speakPart(index) {
     if (activeToken !== token) return;
@@ -3565,45 +3619,118 @@ function speakNative(text, options) {
       pendingResume = () => speakPart(index);
       return;
     }
-    const utterance = new SpeechSynthesisUtterance(parts[index]);
-    utterance.lang = lang;
-    utterance.rate = rate;
-    utterance.pitch = pitch;
-    if (voice) utterance.voice = voice;
     let settled = false;
+    let started = false;
+    let retried = false;
+    let watchdogTimer = null;
+    let fallbackTimer = null;
+    let dispatchedAt = 0;
+    // Tempo estimado da fala, generoso: só é usado se o onend nunca
+    // disparar (acontece no iOS), para a fila do Devagar e o botão
+    // Pausar não travarem para sempre.
+    const partText = parts[index];
+    const estimateMs = slow
+      ? Math.min(4500, 900 + partText.length * 220)
+      : Math.min(90000, 2500 + (partText.length * 130) / Math.max(rate, 0.3));
+
+    function clearPartTimers() {
+      if (watchdogTimer !== null) clearTimeout(watchdogTimer);
+      if (fallbackTimer !== null) clearTimeout(fallbackTimer);
+      watchdogTimer = null;
+      fallbackTimer = null;
+    }
     const done = (error) => {
       if (settled || activeToken !== token) return;
+      // Erro antes de começar (ex.: "not-allowed"/"synthesis-failed"
+      // do Safari): tenta uma única vez de novo, com resume() antes.
+      if (error && !started && !retried &&
+          error !== "interrupted" && error !== "canceled") {
+        retried = true;
+        clearPartTimers();
+        synth.resume();
+        dispatch();
+        return;
+      }
       settled = true;
+      clearPartTimers();
       const interrupted = error === "interrupted" || error === "canceled";
       if (interrupted || index >= parts.length - 1) {
         finishActive();
         return;
       }
-      // Palavra terminou: espera a pausa e fala a próxima.
+      // Palavra terminou: espera a pausa e fala a próxima (encadeada
+      // pelo onend; o fallback por tempo cobre o onend ausente).
       scheduleActive(token, () => speakPart(index + 1), VOICE_SLOW_PAUSE_MS);
     };
-    utterance.onend = () => done(null);
-    utterance.onerror = (event) => done(event && event.error);
-    synth.resume(); // garante que a voz não ficou pausada de antes
-    synth.speak(utterance);
+    // Watchdog do iOS: se em ~350ms o onstart não disparou e nada
+    // está falando/na fila, a utterance foi descartada (cancel
+    // anterior, GC, gesto perdido). Re-dispara UMA vez com uma
+    // utterance nova; se cair de novo, encerra a parte para a fila
+    // não travar.
+    function armWatchdog() {
+      watchdogTimer = setTimeout(() => {
+        watchdogTimer = null;
+        if (settled || started || activeToken !== token) return;
+        if (activePaused) { armWatchdog(); return; }
+        if (synth.speaking || synth.pending) {
+          started = true; // começou, só faltou o onstart
+          voiceUnlocked = true;
+          return;
+        }
+        if (!retried) {
+          retried = true;
+          clearPartTimers();
+          synth.resume();
+          dispatch();
+        } else {
+          done(null);
+        }
+      }, 350);
+    }
+    function armFallback() {
+      const check = () => {
+        fallbackTimer = null;
+        if (settled || activeToken !== token) return;
+        if (activePaused) { fallbackTimer = setTimeout(check, 500); return; }
+        // Ainda falando de verdade: espera mais um pouco, até o
+        // teto de 2,5x a estimativa; depois avança mesmo assim.
+        if (synth.speaking && Date.now() - dispatchedAt < estimateMs * 2.5) {
+          fallbackTimer = setTimeout(check, 400);
+          return;
+        }
+        done(null);
+      };
+      fallbackTimer = setTimeout(check, estimateMs);
+    }
+    function dispatch() {
+      const utterance = new SpeechSynthesisUtterance(partText);
+      utterance.lang = lang;
+      utterance.volume = 1;
+      utterance.rate = rate;
+      utterance.pitch = pitch;
+      if (voice) utterance.voice = voice;
+      utterance.onstart = () => {
+        started = true;
+        voiceUnlocked = true;
+        if (watchdogTimer !== null) clearTimeout(watchdogTimer);
+        watchdogTimer = null;
+      };
+      utterance.onend = () => done(null);
+      utterance.onerror = (event) => done(event && event.error);
+      // Referência global anti-GC do Safari (ver activeUtterance).
+      activeUtterance = utterance;
+      window.__nexaflowUtterance = utterance;
+      dispatchedAt = Date.now();
+      synth.resume(); // desbloqueio: garante que a voz não está pausada
+      synth.speak(utterance);
+      armWatchdog();
+      armFallback();
+    }
+    dispatch();
   }
 
-  // iPhone/Safari: a primeira palavra/frase sai de forma síncrona,
-  // ainda dentro do toque do aluno — um setTimeout antes dela quebra
-  // a permissão do gesto e a voz fica muda. O setTimeout continua
-  // existindo só entre uma palavra e outra no modo Devagar
-  // (scheduleActive dentro de speakPart).
-  // Se a lista de vozes ainda não carregou no primeiro toque
-  // (getVoices() vazio), não trava: registra o voiceschanged para as
-  // próximas falas já acharem a voz certa e dispara esta utterance
-  // mesmo assim, só com utterance.lang = lang (sem utterance.voice).
-  if (synth.getVoices().length === 0 &&
-      typeof synth.addEventListener === "function") {
-    synth.addEventListener("voiceschanged", function onVoicesReady() {
-      synth.removeEventListener("voiceschanged", onVoicesReady);
-      synth.getVoices();
-    });
-  }
+  // Primeira palavra/frase 100% síncrona, ainda dentro do toque do
+  // aluno — é isso que desbloqueia a voz no iPhone/Safari.
   speakPart(0);
   return token;
 }
@@ -3644,8 +3771,9 @@ function stopNative(token) {
   const onEnd = activeOnEnd;
   activeOnEnd = null;
   activeToken += 1; // eventos tardios da utterance cancelada viram no-op
-  window.speechSynthesis.resume(); // destrava um cancel() com a voz pausada
-  window.speechSynthesis.cancel();
+  // Só cancela se houver fala/fila: cancel() à toa, logo antes do
+  // próximo toque em Ouvir, faz o Safari descartar a fala seguinte.
+  cancelSpeechIfBusy(window.speechSynthesis);
   onEnd?.();
 }
 
@@ -4414,12 +4542,19 @@ function instructorVoiceChips(target, onSurface) {
   html += '<button type="button" class="suggestion-chip voice-test-chip" ' +
     'data-action="instructor-voice-test" data-target="' + target + '">' +
     icon("volume", 16) + "Testar voz</button>";
-  return html + "</div>" +
-    '<p class="voice-gender-hint">No celular, a voz depende das vozes ' +
-    "instaladas no aparelho; no iPhone, confira se o modo silencioso " +
-    "está desligado. Se as duas opções soarem iguais no Android, " +
-    "troque o mecanismo de texto para fala do aparelho para o do " +
-    "Google e instale uma voz masculina em inglês nas configurações.</p>";
+  var hint = '<p class="voice-gender-hint">No celular, a voz depende das vozes ' +
+    "instaladas no aparelho. No iPhone: desligue o modo silencioso " +
+    "(chavinha lateral), suba o volume e abra no Safari — dentro de " +
+    "apps como TikTok ou Instagram a voz pode não sair. Se as duas " +
+    "opções soarem iguais no Android, troque o mecanismo de texto " +
+    "para fala do aparelho para o do Google e instale uma voz " +
+    "masculina em inglês nas configurações.</p>";
+  if (!isSpeechSynthesisSupported()) {
+    hint += '<p class="voice-gender-hint" role="status">Este navegador ' +
+      "não tem voz para ler as frases. Abra no Safari (iPhone) ou no " +
+      "Chrome (Android) para ouvir; as frases continuam escritas na tela.</p>";
+  }
+  return html + "</div>" + hint;
 }
 
 /* Reflete a voz escolhida nos chips já exibidos, sem redesenhar a tela. */
@@ -5939,7 +6074,9 @@ function voiceToggle(channel, text, lang, rate) {
 }
 function speakText(text) {
   document.querySelectorAll("audio").forEach(function (audio) { audio.pause(); });
-  speakNative(text, { lang: "en-US", rate: 0.9 });
+  if (speakNative(text, { lang: "en-US", rate: 0.9 }) === null) {
+    showNotice("Este navegador não tem voz. No iPhone, abra no Safari e desligue o modo silencioso.");
+  }
 }
 
 function speakingView() {
@@ -7083,6 +7220,27 @@ setInterval(function () {
 
 var footerBrandLogo = document.getElementById("footer-brand-logo");
 if (footerBrandLogo) footerBrandLogo.innerHTML = brandLogoImg("brand-logo-footer", "");
+
+/* iPhone/Safari: já no pointerdown de um botão de áudio, aquece a
+   lista de vozes e destrava a síntese, para o click seguinte falar
+   de forma síncrona com a voz certa. Não fala nada aqui e não mexe
+   numa fala pausada pelo aluno. */
+document.addEventListener("pointerdown", function (event) {
+  if (!isSpeechSynthesisSupported() || activePaused) return;
+  var el = event.target && event.target.closest
+    ? event.target.closest("[data-action]") : null;
+  if (!el) return;
+  var audioActions = {
+    "instructor-voice-test": true, "lesson-speak": true,
+    "lesson-voice-question": true, "lesson-voice-speak": true,
+    "speak-my-phrase": true, "welcome-toggle": true,
+    "question-toggle": true, "question-replay": true,
+    "question-slow": true, "speak-text": true
+  };
+  if (!audioActions[el.getAttribute("data-action")]) return;
+  window.speechSynthesis.getVoices();
+  if (!window.speechSynthesis.paused) window.speechSynthesis.resume();
+}, { passive: true });
 
 warmUpVoices();
 render();
