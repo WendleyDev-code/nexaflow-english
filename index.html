@@ -4881,36 +4881,64 @@ function isSpeechSynthesisSupported() {
 /** Aquece a lista de vozes do aparelho (ela costuma carregar de forma assíncrona). */
 function warmUpVoices() {
   if (!isSpeechSynthesisSupported()) return;
-  window.speechSynthesis.getVoices();
-  window.speechSynthesis.addEventListener?.("voiceschanged", () => {
-    window.speechSynthesis.getVoices();
-  });
+  const synth = window.speechSynthesis;
+  try { synth.getVoices(); } catch (e) { return; }
+  if (voicesChangedHooked) return;
+  voicesChangedHooked = true;
+  const refresh = () => { try { synth.getVoices(); } catch (e) { /* segue */ } };
+  if (typeof synth.addEventListener === "function") {
+    synth.addEventListener("voiceschanged", refresh);
+  } else if ("onvoiceschanged" in synth && !synth.onvoiceschanged) {
+    // Safari antigo: sem addEventListener na síntese, só a propriedade.
+    synth.onvoiceschanged = refresh;
+  }
 }
 
-// Nomes de pessoa comuns nas vozes de cada gênero (en-US e pt-BR).
+// Nomes de pessoa das vozes de cada gênero, conferidos um a um nas
+// plataformas que o aluno usa (en-US/en-GB/en-AU/en-CA/en-IN e pt-BR/pt-PT):
+// - Windows/Edge: Zira, Jenny, Aria, Ava, Michelle, Emma, Ana (femininas);
+//   David, Mark, Guy, Andrew, Steffan, Roger, Brian, Christopher, Eric
+//   (masculinas); Sonia, Libby, Maisie, Ryan, Thomas (en-GB); Natasha,
+//   William (en-AU); Clara, Liam (en-CA); Neerja, Prabhat (en-IN);
+//   Francisca, Thalita, Antonio (pt-BR); Raquel, Duarte (pt-PT).
+// - macOS/iOS (Safari): Samantha, Nicky, Victoria, Karen, Moira, Tessa,
+//   Fiona, Veena, Catherine, Martha, Serena, Kate, Matilda, Kathy
+//   (femininas); Alex, Aaron, Daniel, Arthur, Oliver, Jamie, Gordon, Lee,
+//   Rishi, Fred, Ralph (masculinas); Luciana, Fernanda, Joana (femininas);
+//   Felipe, Joaquim (masculinas).
+// - Chrome (vozes do Google) e demais: Susan, Hazel, Joanna, Amy, James,
+//   George, Matthew, Justin, Joey, Russell, Henry, Jack, Leo e os nomes
+//   brasileiros Maria, Helena, Sara, Sofia, Camila, Vitoria, Fabio,
+//   Ricardo, Joao, Lucas, Miguel, Rafael, Thiago, Bruno, Carlos, Paulo,
+//   Pedro, Daniel, Antonio.
 // A comparação é por palavra inteira e ignora acentos ("João" vira
 // "joao"): procurar pedaço de palavra engana — "eric" está dentro de
 // "America" e "ana" dentro de "Canada", e nomes assim são só o idioma
 // da voz (no Chrome/Samsung do Android a lista de vozes traz o nome do
 // idioma, ex.: "inglês Estados Unidos", sem dizer o gênero).
 const VOICE_FEMALE_NAMES = [
-  "samantha", "zira", "jenny", "aria", "victoria", "karen", "moira",
-  "tessa", "fiona", "susan", "hazel", "emma", "joanna", "amy", "maria",
-  "luciana", "francisca", "fernanda", "helena", "sara", "ana", "sofia",
-  "camila", "vitoria",
+  "samantha", "zira", "jenny", "aria", "ava", "michelle", "emma", "ana",
+  "nicky", "victoria", "karen", "moira", "tessa", "fiona", "veena",
+  "catherine", "martha", "serena", "kate", "matilda", "kathy", "sonia",
+  "libby", "maisie", "natasha", "clara", "neerja", "susan", "hazel",
+  "joanna", "amy", "maria", "luciana", "francisca", "fernanda", "helena",
+  "sara", "sofia", "camila", "vitoria", "thalita", "joana", "raquel",
 ];
 const VOICE_MALE_NAMES = [
-  "daniel", "alex", "david", "mark", "guy", "george", "james", "thomas",
-  "arthur", "ryan", "eric", "christopher", "aaron", "rishi", "fred",
-  "brian", "matthew", "justin", "joey", "russell", "oliver", "william",
-  "henry", "jack", "leo", "antonio", "felipe", "fabio", "ricardo", "joao",
-  "lucas", "miguel", "rafael", "thiago", "bruno", "carlos", "paulo", "pedro",
+  "daniel", "alex", "aaron", "david", "mark", "guy", "andrew", "steffan",
+  "roger", "brian", "christopher", "eric", "george", "james", "thomas",
+  "arthur", "ryan", "rishi", "fred", "matthew", "justin", "joey",
+  "russell", "oliver", "william", "henry", "jack", "leo", "jamie",
+  "gordon", "lee", "liam", "prabhat", "ralph", "antonio", "felipe",
+  "fabio", "ricardo", "joao", "lucas", "miguel", "rafael", "thiago",
+  "bruno", "carlos", "paulo", "pedro", "joaquim", "duarte",
 ];
-// Códigos de voz do Google TTS no Android (ex.: en-us-x-tpf-local).
-// Atenção ao gênero de cada código: -x-sfg e -x-tpf são vozes
-// FEMININAS; as masculinas conhecidas são -x-iom, -x-tpc e -x-tpg.
-// (No en-GB: -x-fis é feminina e -x-rjs é masculina.) Trocar isso de
-// lista faz a opção "masculina" escolher a voz feminina do aparelho.
+// Códigos de voz do Google TTS no Android (ex.: en-us-x-tpf-local),
+// conferidos um a um: -x-sfg e -x-tpf são vozes FEMININAS em en-US;
+// as masculinas conhecidas em en-US são -x-iom, -x-tpc e -x-tpg.
+// No en-GB: -x-fis é feminina e -x-rjs é masculina. Trocar um código
+// de lista faz a opção "masculina" escolher a voz feminina do aparelho
+// (e vice-versa) — por isso nenhum código entra aqui sem certeza.
 const VOICE_FEMALE_CODES = ["x-sfg", "x-tpf", "x-fis"];
 const VOICE_MALE_CODES = ["x-iom", "x-tpc", "x-tpg", "x-rjs"];
 // Só vale como voz feminina quando não há outra (é a voz padrão do Chrome).
@@ -4944,8 +4972,7 @@ function voiceGender(voice) {
     return "masculina";
   }
   const hasCode = (code) =>
-    key.includes("-" + code + "-") || key.includes("-" + code + " ") ||
-    key.endsWith("-" + code);
+    new RegExp("(^|[^a-z])" + code + "([^a-z]|$)").test(key);
   if (VOICE_FEMALE_CODES.some(hasCode)) return "feminina";
   if (VOICE_MALE_CODES.some(hasCode)) return "masculina";
   if (VOICE_FEMALE_NAMES.some((name) => tokens.has(name))) return "feminina";
@@ -4967,13 +4994,18 @@ function voiceMatchesGender(voice, gender, weak) {
 /**
  * Escolhe a voz no idioma pedido combinando com o gênero escolhido
  * pelo aluno. Devolve { voice, genderMatched }: genderMatched é
- * true só quando achou uma voz nativa do gênero certo; quando não
- * acha (ex.: aparelho com uma única voz instalada), devolve a voz
- * disponível normalmente e quem chama ajusta o tom (pitch).
+ * true só quando achou uma voz nativa do gênero certo. Quando o
+ * aparelho não tem voz confirmada do gênero escolhido, devolve a
+ * voz conhecida do idioma (a padrão do aparelho, a mesma para as
+ * duas opções) e quem chama diferencia pelo tom (pitch) — nunca
+ * escolhe "a segunda da lista" para um dos gêneros, porque a
+ * posição na lista não diz gênero nenhum e pode cair numa voz
+ * qualquer, inclusive do gênero oposto ou quebrada.
  */
 function pickVoiceInfo(lang, gender) {
   const chosenGender = normalizeInstructorVoice(gender) || vozInstrutor;
-  const voices = window.speechSynthesis.getVoices();
+  let voices = [];
+  try { voices = window.speechSynthesis.getVoices() || []; } catch (e) { voices = []; }
   if (voices.length === 0) return { voice: null, genderMatched: false };
   const normalizeLang = (value) =>
     String(value || "").toLowerCase().replace(/_/g, "-");
@@ -4987,11 +5019,11 @@ function pickVoiceInfo(lang, gender) {
   const local = (list) => list.filter((v) => v.localService === true);
   const byGender = (list, weak) =>
     list.filter((v) => voiceMatchesGender(v, chosenGender, weak));
-  // Vozes locais respeitam melhor a redução de velocidade (rate);
-  // vozes remotas/nuvem costumam ignorá-la no Android/Chrome.
-  // Preferência: gênero certo no idioma exato/mesmo idioma, local
-  // primeiro; depois a voz fraca do gênero (Google US English); e
-  // só então o fallback de antes (qualquer voz do idioma).
+  // Vozes locais respeitam melhor a redução de velocidade (rate) e
+  // funcionam sem internet; vozes remotas/nuvem costumam ignorar o
+  // rate no Android/Chrome e falham offline. Preferência: gênero
+  // certo no idioma exato/mesmo idioma, local primeiro; depois a
+  // voz fraca do gênero (Google US English); e só então o fallback.
   const genderTiers = [
     byGender(local(exact)),
     byGender(local(sameLanguage)),
@@ -5004,16 +5036,18 @@ function pickVoiceInfo(lang, gender) {
   ];
   for (const tier of genderTiers) {
     if (tier.length > 0) {
-      return { voice: tier.find((v) => v.default) ?? tier[0], genderMatched: true };
+      const ordered = tier.slice().sort((a, b) =>
+        (b.default === true) - (a.default === true));
+      return { voice: ordered[0], genderMatched: true };
     }
   }
-  // Sem voz do gênero escolhido: prefere voz de gênero desconhecido
-  // (nome de idioma, comum no Android) a uma voz reconhecidamente do
-  // gênero oposto, e a voz fraca feminina ("Google US English") só
-  // depois das desconhecidas. Se há mais de uma voz no idioma exato,
-  // a opção masculina não reutiliza a voz padrão do aparelho — que é
-  // a que a opção feminina usa e costuma soar feminina — e sim outra
-  // voz do mesmo idioma; o pitch (em speakNative) faz o resto.
+  // Sem voz confirmada do gênero escolhido: prefere voz de gênero
+  // desconhecido (nome de idioma, comum no Android) a uma voz
+  // reconhecidamente do gênero oposto, e a voz fraca feminina
+  // ("Google US English") só depois das desconhecidas. Dentro do
+  // mesmo grupo vale a voz padrão do aparelho e depois a local —
+  // a mesma voz conhecida para "feminina" e "masculina", com o
+  // pitch fazendo a diferença, sem inverter as opções.
   const fallbackRank = (voice) => {
     const recognized = voiceGender(voice);
     if (recognized === chosenGender) return 0;
@@ -5021,34 +5055,16 @@ function pickVoiceInfo(lang, gender) {
     if (!recognized) return 2; // fraca feminina, pedindo masculina
     return 3; // gênero oposto reconhecido
   };
-  const fallbackPick = (list, exactLanguage) => {
+  const fallbackPick = (list) => {
     if (list.length === 0) return null;
-    const bestRank = Math.min(...list.map(fallbackRank));
-    const seen = new Set();
-    const candidates = list.filter((voice) => {
-      if (fallbackRank(voice) !== bestRank) return false;
-      const identity = voiceNameKey(voice) + "|" + normalizeLang(voice.lang);
-      if (seen.has(identity)) return false; // mesma voz, local e rede
-      seen.add(identity);
-      return true;
-    });
-    const ordered = [
-      ...candidates.filter((v) => v.default),
-      ...candidates.filter((v) => !v.default),
-    ];
-    if (exactLanguage && chosenGender === "masculina" && ordered.length > 1) {
-      return ordered[1];
-    }
-    return ordered[0] ?? null;
+    return list.slice().sort((a, b) =>
+      fallbackRank(a) - fallbackRank(b) ||
+      (b.default === true) - (a.default === true) ||
+      (b.localService === true) - (a.localService === true))[0] ?? null;
   };
-  const fallbackTiers = [
-    { list: local(exact), exactLanguage: true },
-    { list: local(sameLanguage), exactLanguage: false },
-    { list: exact, exactLanguage: true },
-    { list: sameLanguage, exactLanguage: false },
-  ];
+  const fallbackTiers = [local(exact), local(sameLanguage), exact, sameLanguage];
   for (const tier of fallbackTiers) {
-    const voice = fallbackPick(tier.list, tier.exactLanguage);
+    const voice = fallbackPick(tier);
     if (voice) return { voice, genderMatched: false };
   }
   return { voice: null, genderMatched: false };
@@ -5057,6 +5073,7 @@ function pickVoiceInfo(lang, gender) {
 function pickVoice(lang, gender) {
   return pickVoiceInfo(lang, gender).voice;
 }
+
 
 // Só uma fala por vez: começar outra avisa quem estava falando
 // (onEnd) para a tela desligar o botão certo. O token identifica
@@ -5078,20 +5095,63 @@ let pendingResume = null;
 let activeUtterance = null;
 let voiceUnlocked = false;
 let voicesChangedHooked = false;
+let lastVoiceFailureNoticeAt = 0;
 
 /**
  * Cancela a voz SOMENTE se houver algo falando ou na fila. Chamar
  * synth.cancel() com nada falando, logo antes de synth.speak(), é o
  * bug clássico do Safari: a utterance seguinte é descartada em
- * silêncio e o iPhone fica mudo. Quando cancela, quem chama fala de
- * forma síncrona logo em seguida (e o watchdog de speakNative
- * re-dispara uma vez se mesmo assim a fala não começar).
+ * silêncio e o iPhone fica mudo. O resume() aqui só entra quando a
+ * síntese está pausada, porque cancelar com a voz pausada trava a
+ * fila no Chrome (speaking fica true para sempre e nada mais fala).
  */
 function cancelSpeechIfBusy(synth) {
-  if (synth.speaking || synth.pending) {
-    synth.resume(); // destrava um cancel() feito com a voz pausada
-    synth.cancel();
+  try {
+    if (synth.speaking || synth.pending) {
+      if (synth.paused) synth.resume();
+      synth.cancel();
+    }
+  } catch (e) { /* aparelho sem voz: quem chama segue sem travar */ }
+}
+
+/**
+ * Aviso amigável quando a fala não consegue começar (voz ausente,
+ * modo silencioso, navegador dentro de outro app). Sem travar a
+ * tela e sem repetir a cada toque.
+ */
+function notifyVoiceFailure() {
+  const now = Date.now();
+  if (now - lastVoiceFailureNoticeAt < 8000) return;
+  lastVoiceFailureNoticeAt = now;
+  if (typeof showNotice === "function") {
+    showNotice("Não consegui tocar a voz agora. Confira o volume, " +
+      "desligue o modo silencioso e toque de novo. Se abriu pelo " +
+      "TikTok ou Instagram, abra no Safari (iPhone) ou no Chrome " +
+      "(Android); no computador, use Chrome, Edge ou Firefox.", 7000);
   }
+}
+
+/**
+ * Desbloqueio no primeiro toque/clique/tecla: aquece a lista de
+ * vozes, destrava uma síntese que ficou pausada (estado travado do
+ * Chrome) e retoma o AudioContext dos sons de confirmação. Não
+ * fala nada aqui e não mexe numa fala pausada pelo aluno — quem
+ * desbloqueia a voz de verdade é o primeiro speak(), síncrono,
+ * dentro do toque no botão de áudio.
+ */
+function unlockVoiceOnFirstTouch() {
+  if (!isSpeechSynthesisSupported()) return;
+  warmUpVoices();
+  try {
+    const synth = window.speechSynthesis;
+    if (synth.paused && !activePaused) synth.resume();
+  } catch (e) { /* segue */ }
+  try {
+    if (typeof gameAudioCtx !== "undefined" && gameAudioCtx &&
+        gameAudioCtx.state === "suspended") {
+      gameAudioCtx.resume();
+    }
+  } catch (e) { /* segue */ }
 }
 
 function clearActiveTimer() {
@@ -5136,6 +5196,10 @@ function scheduleActive(token, fn, delay) {
  * com VOICE_SLOW_PAUSE_MS de pausa entre elas, para o aluno
  * ouvir cada palavra com clareza no celular. O onEnd só dispara
  * quando a última palavra termina (ou se a fala for interrompida).
+ * A primeira fala sai de forma síncrona, ainda dentro do toque do
+ * aluno, sem espera, sem cancel() parado e sem resume() parado
+ * logo antes — é isso que faz o som sair no Safari/iOS, no
+ * Chrome do Android e nos navegadores de computador.
  */
 function speakNative(text, options) {
   options = options || {};
@@ -5145,8 +5209,7 @@ function speakNative(text, options) {
   // Interrompe a fala anterior: limpa o timer pendente da fila lenta
   // e avisa o onEnd de quem estava falando. NÃO chama cancel() se
   // nada estiver falando/na fila — no Safari isso mata a utterance
-  // seguinte (era a causa do iPhone mudo mesmo com a primeira fala
-  // síncrona). Tudo aqui é síncrono, ainda dentro do toque do aluno:
+  // seguinte. Tudo aqui é síncrono, ainda dentro do toque do aluno:
   // nenhum setTimeout/Promise/await antes do primeiro synth.speak().
   clearActiveTimer();
   pendingResume = null;
@@ -5169,20 +5232,16 @@ function speakNative(text, options) {
   const gender = normalizeInstructorVoice(options.gender) || vozInstrutor;
 
   // Se a lista de vozes ainda não carregou (getVoices() vazio, comum
-  // no primeiro toque no iOS), NÃO espera o voiceschanged: esta fala
-  // sai só com utterance.lang e o evento fica registrado para as
-  // próximas já acharem a voz certa.
-  const voices = synth.getVoices();
+  // no primeiro toque no iOS e no Firefox), NÃO espera o
+  // voiceschanged: esta fala sai só com utterance.lang e o evento
+  // fica registrado para as próximas já acharem a voz certa.
+  let voices = [];
+  try { voices = synth.getVoices() || []; } catch (e) { voices = []; }
   let picked = { voice: null, genderMatched: false };
   if (voices.length > 0) {
     picked = pickVoiceInfo(lang, gender);
-  } else if (!voicesChangedHooked && typeof synth.addEventListener === "function") {
-    voicesChangedHooked = true;
-    synth.addEventListener("voiceschanged", function onVoicesReady() {
-      synth.removeEventListener("voiceschanged", onVoicesReady);
-      voicesChangedHooked = false;
-      synth.getVoices();
-    });
+  } else {
+    warmUpVoices();
   }
   // Só atribui a voz se ela existir de fato na lista atual e for do
   // mesmo idioma pedido: voz de outro idioma (ou fora da lista) o
@@ -5223,6 +5282,7 @@ function speakNative(text, options) {
     let retried = false;
     let watchdogTimer = null;
     let fallbackTimer = null;
+    let keepAliveTimer = null;
     let dispatchedAt = 0;
     // Tempo estimado da fala, generoso: só é usado se o onend nunca
     // disparar (acontece no iOS), para a fila do Devagar e o botão
@@ -5235,19 +5295,40 @@ function speakNative(text, options) {
     function clearPartTimers() {
       if (watchdogTimer !== null) clearTimeout(watchdogTimer);
       if (fallbackTimer !== null) clearTimeout(fallbackTimer);
+      if (keepAliveTimer !== null) clearInterval(keepAliveTimer);
       watchdogTimer = null;
       fallbackTimer = null;
+      keepAliveTimer = null;
+    }
+    // Uma única nova tentativa, sem loop: repete a parte SEM voz
+    // explícita, só com o idioma e o pitch. Se a primeira tentativa
+    // morreu porque a voz escolhida não existe de verdade no
+    // aparelho (voz remota offline, dado de voz não baixado no
+    // Android, voz recusada pelo Safari), repetir a mesma voz
+    // morreria igual; a voz padrão do idioma é a que tem chance
+    // real de sair — e o pitch mantém feminina/masculina no lugar.
+    function retryOnce() {
+      retried = true;
+      clearPartTimers();
+      cancelSpeechIfBusy(synth);
+      dispatch(true);
+    }
+    function failPart() {
+      settled = true;
+      clearPartTimers();
+      notifyVoiceFailure();
+      finishActive();
     }
     const done = (error) => {
       if (settled || activeToken !== token) return;
-      // Erro antes de começar (ex.: "not-allowed"/"synthesis-failed"
-      // do Safari): tenta uma única vez de novo, com resume() antes.
-      if (error && !started && !retried &&
-          error !== "interrupted" && error !== "canceled") {
-        retried = true;
-        clearPartTimers();
-        synth.resume();
-        dispatch();
+      // Erro antes de começar (ex.: "not-allowed",
+      // "synthesis-failed", "language-unavailable" ou
+      // "voice-unavailable"): tenta uma única vez de novo, só com
+      // o idioma. Se cair de novo, avisa o aluno em vez de ficar
+      // mudo sem explicação.
+      if (error && !started && error !== "interrupted" && error !== "canceled") {
+        if (!retried) { retryOnce(); return; }
+        failPart();
         return;
       }
       settled = true;
@@ -5261,36 +5342,38 @@ function speakNative(text, options) {
       // pelo onend; o fallback por tempo cobre o onend ausente).
       scheduleActive(token, () => speakPart(index + 1), VOICE_SLOW_PAUSE_MS);
     };
-    // Watchdog do iOS: se em ~350ms o onstart não disparou e nada
-    // está falando/na fila, a utterance foi descartada (cancel
-    // anterior, GC, gesto perdido). Re-dispara UMA vez com uma
-    // utterance nova; se cair de novo, encerra a parte para a fila
-    // não travar.
-    function armWatchdog() {
+    // Watchdog de partida, em dois tempos:
+    // 1) ~650ms sem onstart e nada falando/na fila: a utterance foi
+    //    descartada em silêncio (cancel anterior, GC, gesto perdido
+    //    no Safari). Re-dispara uma vez, só com o idioma.
+    // 2) falando/na fila mas sem onstart por mais ~1,6s: a síntese
+    //    travou (Chrome com speaking=true e nenhum som) ou a voz
+    //    remota não carregou. Não confia na bandeira speaking:
+    //    cancela e re-dispara uma vez, só com o idioma.
+    // Se a nova tentativa também não começar, encerra com aviso —
+    // nunca em loop e nunca mudo sem explicação.
+    function armWatchdog(stage) {
       watchdogTimer = setTimeout(() => {
         watchdogTimer = null;
         if (settled || started || activeToken !== token) return;
-        if (activePaused) { armWatchdog(); return; }
-        if (synth.speaking || synth.pending) {
-          started = true; // começou, só faltou o onstart
-          voiceUnlocked = true;
-          return;
-        }
-        if (!retried) {
-          retried = true;
-          clearPartTimers();
-          synth.resume();
-          dispatch();
-        } else {
-          done(null);
-        }
-      }, 350);
+        if (activePaused) { armWatchdog(stage); return; }
+        const busy = synth.speaking || synth.pending;
+        if (busy && stage === 0) { armWatchdog(1); return; }
+        if (!retried) retryOnce();
+        else failPart();
+      }, stage === 0 ? 650 : 1600);
     }
     function armFallback() {
       const check = () => {
         fallbackTimer = null;
         if (settled || activeToken !== token) return;
         if (activePaused) { fallbackTimer = setTimeout(check, 500); return; }
+        // Nunca começou e nada está falando: morreu sem erro.
+        if (!started && !synth.speaking && !synth.pending) {
+          if (!retried) retryOnce();
+          else failPart();
+          return;
+        }
         // Ainda falando de verdade: espera mais um pouco, até o
         // teto de 2,5x a estimativa; depois avança mesmo assim.
         if (synth.speaking && Date.now() - dispatchedAt < estimateMs * 2.5) {
@@ -5301,13 +5384,28 @@ function speakNative(text, options) {
       };
       fallbackTimer = setTimeout(check, estimateMs);
     }
-    function dispatch() {
+    // Chrome de computador pausa sozinho falas longas com voz
+    // remota depois de ~15 segundos. Só nesse caso (parte longa e
+    // voz não local), um resume() periódico mantém a fala viva;
+    // voz local e frase curta não precisam e não são mexidas.
+    function armKeepAlive() {
+      if (estimateMs <= 12000 || !voice || voice.localService !== false) return;
+      keepAliveTimer = setInterval(() => {
+        if (settled || activeToken !== token) { clearPartTimers(); return; }
+        try {
+          if (started && synth.speaking && !synth.paused && !activePaused) {
+            synth.resume();
+          }
+        } catch (e) { /* segue */ }
+      }, 9000);
+    }
+    function dispatch(langOnly) {
       const utterance = new SpeechSynthesisUtterance(partText);
       utterance.lang = lang;
       utterance.volume = 1;
       utterance.rate = rate;
       utterance.pitch = pitch;
-      if (voice) utterance.voice = voice;
+      if (voice && !langOnly) utterance.voice = voice;
       utterance.onstart = () => {
         started = true;
         voiceUnlocked = true;
@@ -5320,12 +5418,21 @@ function speakNative(text, options) {
       activeUtterance = utterance;
       window.__nexaflowUtterance = utterance;
       dispatchedAt = Date.now();
-      synth.resume(); // desbloqueio: garante que a voz não está pausada
-      synth.speak(utterance);
-      armWatchdog();
+      try {
+        // Só destrava se estiver pausado; resume() parado logo
+        // antes de falar também pode fazer o Safari descartar a
+        // utterance, igual ao cancel() parado.
+        if (synth.paused && !activePaused) synth.resume();
+        synth.speak(utterance);
+      } catch (e) {
+        done("synthesis-failed");
+        return;
+      }
+      armWatchdog(0);
       armFallback();
+      armKeepAlive();
     }
-    dispatch();
+    dispatch(false);
   }
 
   // Primeira palavra/frase 100% síncrona, ainda dentro do toque do
@@ -5345,7 +5452,7 @@ function pauseNative(token) {
     clearActiveTimer();
     pendingResume = fn;
   } else {
-    window.speechSynthesis.pause();
+    try { window.speechSynthesis.pause(); } catch (e) { /* segue */ }
   }
 }
 
@@ -5355,7 +5462,7 @@ function resumeNative(token) {
   activePaused = false;
   const pending = pendingResume;
   pendingResume = null;
-  window.speechSynthesis.resume();
+  try { window.speechSynthesis.resume(); } catch (e) { /* segue */ }
   if (pending) pending();
 }
 
@@ -5363,7 +5470,7 @@ function resumeNative(token) {
 function stopNative(token) {
   if (!isSpeechSynthesisSupported()) return;
   if (token !== undefined && token !== activeToken) return;
-  // Cancela a voz e qualquer timer pendente da fila palavra por palavra.
+  // Para a voz e qualquer timer pendente da fila palavra por palavra.
   clearActiveTimer();
   pendingResume = null;
   activePaused = false;
@@ -5375,6 +5482,7 @@ function stopNative(token) {
   cancelSpeechIfBusy(window.speechSynthesis);
   onEnd?.();
 }
+
 
 // ---- Reconhecimento de fala (resposta do aluno pelo microfone) ----
 // Tipos mínimos locais: nem todo navegador expõe SpeechRecognition.
@@ -6628,11 +6736,12 @@ var mapUi = null;      /* mapas mentais: busca, mapa aberto, zoom (sessão) */
 var appEl = document.getElementById("app");
 var toastEl = document.getElementById("toast");
 var toastTimer = null;
-function showNotice(message) {
+function showNotice(message, durationMs) {
   toastEl.textContent = message;
   toastEl.hidden = false;
   if (toastTimer) clearTimeout(toastTimer);
-  toastTimer = setTimeout(function () { toastEl.hidden = true; }, 4000);
+  toastTimer = setTimeout(function () { toastEl.hidden = true; },
+    durationMs || 4000);
 }
 function hideNotice() {
   toastEl.hidden = true;
@@ -6708,13 +6817,14 @@ function instructorVoiceChips(target, onSurface) {
   html += '<button type="button" class="suggestion-chip voice-test-chip" ' +
     'data-action="instructor-voice-test" data-target="' + target + '">' +
     icon("volume", 16) + "Testar voz</button>";
-  var hint = '<p class="voice-gender-hint">No celular, a voz depende das vozes ' +
-    "instaladas no aparelho. No iPhone: desligue o modo silencioso " +
-    "(chavinha lateral), suba o volume e abra no Safari — dentro de " +
-    "apps como TikTok ou Instagram a voz pode não sair. Se as duas " +
-    "opções soarem iguais no Android, troque o mecanismo de texto " +
-    "para fala do aparelho para o do Google e instale uma voz " +
-    "masculina em inglês nas configurações.</p>";
+  var hint = '<p class="voice-gender-hint">A voz depende das vozes ' +
+    "instaladas no aparelho ou no computador. Confira o volume e, no " +
+    "iPhone, desligue o modo silencioso (chavinha lateral) e abra no " +
+    "Safari — dentro de apps como TikTok ou Instagram a voz pode não " +
+    "sair. No Android, abra no Chrome; se as duas opções soarem " +
+    "iguais, troque o mecanismo de texto para fala do aparelho para " +
+    "o do Google e instale uma voz masculina em inglês nas " +
+    "configurações. No computador, use Chrome, Edge ou Firefox.</p>";
   if (!isSpeechSynthesisSupported()) {
     hint += '<p class="voice-gender-hint" role="status">Este navegador ' +
       "não tem voz para ler as frases. Abra no Safari (iPhone) ou no " +
@@ -10970,7 +11080,8 @@ document.addEventListener("click", function (event) {
       gender: vozInstrutor
     });
     if (testSpoken === null) {
-      showNotice("Este aparelho não tem voz do navegador para testar.");
+      showNotice("Este navegador não tem voz para testar. Abra no Chrome, " +
+        "Edge, Firefox ou Safari, confira o volume e desligue o modo silencioso.", 7000);
     }
     return;
   }
@@ -11823,18 +11934,21 @@ if (footerBrandLogo) footerBrandLogo.innerHTML = brandLogoImg("brand-logo-footer
 var navBrandLogo = document.getElementById("nav-brand-logo");
 if (navBrandLogo) navBrandLogo.innerHTML = brandLogoImg("", "");
 
-/* iPhone/Safari: já no pointerdown de um botão de áudio, aquece a
-   lista de vozes e destrava a síntese, para o click seguinte falar
-   de forma síncrona com a voz certa. Não fala nada aqui e não mexe
-   numa fala pausada pelo aluno. */
+/* Desbloqueio de áudio no primeiro toque/clique/tecla e aquecimento
+   da lista de vozes já no pointerdown de um botão de áudio, para o
+   click seguinte falar de forma síncrona, com a voz certa, ainda
+   dentro do gesto do aluno. Não fala nada aqui, não chama resume()
+   parado e não mexe numa fala pausada pelo aluno. */
 document.addEventListener("pointerdown", function (event) {
+  unlockVoiceOnFirstTouch();
   if (!isSpeechSynthesisSupported() || activePaused) return;
   var el = event.target && event.target.closest
     ? event.target.closest("[data-action]") : null;
   if (!el) return;
   var audioActions = {
-    "instructor-voice-test": true, "lesson-speak": true,
-    "lesson-voice-question": true, "lesson-voice-speak": true,
+    "instructor-voice": true, "instructor-voice-test": true,
+    "lesson-speak": true, "lesson-voice-question": true,
+    "lesson-voice-speak": true, "lesson-voice-model-answer": true,
     "speak-my-phrase": true, "welcome-toggle": true,
     "question-toggle": true, "question-replay": true,
     "question-slow": true, "speak-text": true,
@@ -11842,8 +11956,10 @@ document.addEventListener("pointerdown", function (event) {
     "mm-speak": true
   };
   if (!audioActions[el.getAttribute("data-action")]) return;
-  window.speechSynthesis.getVoices();
-  if (!window.speechSynthesis.paused) window.speechSynthesis.resume();
+  try { window.speechSynthesis.getVoices(); } catch (e) { /* segue */ }
+}, { passive: true });
+document.addEventListener("keydown", function () {
+  unlockVoiceOnFirstTouch();
 }, { passive: true });
 
 warmUpVoices();
